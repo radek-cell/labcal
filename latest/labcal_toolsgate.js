@@ -1,4 +1,4 @@
-(window.LabCalBuild = window.LabCalBuild || {})['labcal_toolsgate.js'] = 'v1.644';  // file version — see labcal_build.js
+(window.LabCalBuild = window.LabCalBuild || {})['labcal_toolsgate.js'] = 'v1.646';  // file version — see labcal_build.js
 /* ---------------------------------------------------------------------
    LabCal — Tools behind the PIN or the office password (v1.637)
    ---------------------------------------------------------------------
@@ -6,6 +6,7 @@
    password — the Tools page itself AND every tool it opens, also when the
    tool's address is opened directly:
      tools.html, data_logger_viewer.html, pdf_merge_reorder.html,
+     icebath.html (v1.646),
      calibration.html#combine (Combine job packs),
      calibration.html#strays  (Stray saved worksheets).
    The rest of calibration.html (the job list) is NOT behind it.
@@ -28,7 +29,7 @@
   var UNLOCK_MIN = 30;
   var doc = global.document;
   var PAGE = (String(global.location.pathname || '').split('/').pop() || 'index.html').toLowerCase();
-  var GATED_PAGES = { 'tools.html': 1, 'data_logger_viewer.html': 1, 'pdf_merge_reorder.html': 1 };
+  var GATED_PAGES = { 'tools.html': 1, 'data_logger_viewer.html': 1, 'pdf_merge_reorder.html': 1, 'icebath.html': 1 };   // v1.646: + Ice bath check
   var HASH_TOOLS = /(?:^|[#&])(combine|strays)(?:[=&]|$)/;
 
   function ss() { try { return global.sessionStorage; } catch (e) { return null; } }

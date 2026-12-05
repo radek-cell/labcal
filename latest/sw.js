@@ -3,7 +3,7 @@
 // Bump CACHE_VERSION any time the HTML/JS files change and you want
 // devices that already installed the app to pick up the new version.
 // ---------------------------------------------------------------------
-const CACHE_VERSION  = 'v188';
+const CACHE_VERSION  = 'v190';
 // v1.553: cache names carry the folder this worker serves (e.g. /1.553/), so
 // two LabCal versions on the same site (the test site keeps one folder per
 // version) can no longer delete each other's offline copy.
@@ -52,6 +52,7 @@ const APP_SHELL = [
   './labcal_pdf.js',
   './labcal_vector_pdf.js',
   './labcal_font_dancing.js',
+  './labcal_icebath.js',     // v1.646: weekly ice bath check (LAB17)
   './pdf-lib.min.js',   // ~512 KB, loaded only when merging a day's certificates
   // third-party libraries — served from this site since v1.542 so nothing
   // the worksheets need depends on a CDN being reachable (see lib/README.txt)
@@ -96,7 +97,8 @@ const APP_SHELL = [
   './cloud_temp.html',
   // tools & utilities
   './data_logger_viewer.html',
-  './pdf_merge_reorder.html'   // ~1.9 MB, fully self-contained
+  './pdf_merge_reorder.html',   // ~1.9 MB, fully self-contained
+  './icebath.html'             // v1.646: weekly ice bath check (LAB17)
 ];
 
 // Third-party libraries the worksheets load from CDNs (pdf.js, html2pdf,

@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="labcal-build" content="v1.644">
+<meta name="labcal-build" content="v1.646">
 <script src="labcal_build.js"></script>
 <script src="labcal_errlog.js"></script>
 <script src="labcal_shell.js"></script>  <!-- v1.619: side menu -->
 <script src="labcal_pin.js"></script>  <!-- v1.637: PIN pad / office password -->
 <script src="labcal_toolsgate.js"></script>  <!-- v1.637: Tools behind PIN or office password -->
+<script src="labcal_icebath.js"></script>  <!-- v1.646: this week's ice bath check on its tile -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
@@ -168,6 +169,12 @@ footer{
 }
 
 @media (prefers-reduced-motion:reduce){.card{transition:none}}
+/* v1.646: Ice bath tile */
+.tl-ico.c-cyan{background:#E1F4FB;color:#0A86B8}
+.ib-badge{display:inline-block;margin-top:7px;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid}
+.ib-ok{background:#E7F6EE;color:#1A7F45;border-color:#9BD8B2}
+.ib-warn{background:#FFF4E5;color:#A15C00;border-color:#F5C27A}
+.ib-bad{background:#FDE8E8;color:#B42318;border-color:#F3A5A5}
 </style>
 <link rel="stylesheet" href="labcal_glass.css">  <!-- v1.611: Labcold blue + liquid glass -->
 <link rel="stylesheet" href="labcal_shell.css">  <!-- v1.619: side menu + flat cards -->
@@ -209,7 +216,7 @@ footer{
 
   <footer>
     <span>LabCal Calibration Suite · offline worksheet toolkit</span>
-    <span id="footYear">v1.644</span>
+    <span id="footYear">v1.646</span>
   </footer>
 
 </div>
@@ -265,6 +272,19 @@ const tools = [
     meta:'saved on this iPad',
     icon:'broom'
   },
+  {
+    // v1.646 (Radek): weekly 0 °C check of the Dostmann probes (LAB17)
+    code:'TL-05',
+    short:'Weekly 0 °C check of the Dostmann PT100 probes — pass / investigate + PDF',
+    color:'cyan',
+    title:'Ice bath check (LAB17)',
+    desc:'LAB17 Ice Bath Verification: every Monday before calibrations. Probes, corrections and the DRT serial come from the Dostmann offsets file; PASS within ±0.05 °C, otherwise INVESTIGATE. Makes the check sheet PDF.',
+    href:'icebath.html',
+    status:'active',
+    meta:'weekly · PDF',
+    icon:'ice',
+    badge:'icebath'
+  },
 ];
 
 const icons = {
@@ -273,12 +293,21 @@ const icons = {
   combine:'<path d="M4 4h6v6H4zM14 4h6v6h-6z"/><path d="M7 10v3a3 3 0 0 0 3 3h4a3 3 0 0 0 3-3v-3"/><path d="M12 16v4"/>',
   mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6 8.5-6"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
+  ice:'<path d="M12 2v20M4.9 6.5l14.2 11M19.1 6.5 4.9 17.5"/><path d="m9.5 3.5 2.5 2 2.5-2M9.5 20.5l2.5-2 2.5 2"/>',
   broom:'<path d="M19 3 11 11"/><path d="M8.5 10.5 13.5 15.5 11 21H4l1.5-6.5z"/><path d="M7 17l1.5-1.5"/>',
   arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>'
 };
 
 function iconSvg(name, extra=''){
   return `<svg class="icon ${extra}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${icons[name]||''}</svg>`;
+}
+
+// v1.646: this week's ice bath check on its tile (same rule as the Today chip)
+function tileBadge(t){
+  if(t.badge !== 'icebath' || !window.LabCalIceBath) return '';
+  let w; try{ w = LabCalIceBath.weekStatus(new Date()); }catch(e){ return ''; }
+  const txt = w.level === 'ok' ? 'This week: ' + w.value : w.level === 'warn' && !w.check ? 'Due today (Monday)' : w.check ? 'This week: ' + w.value : 'Not done this week';
+  return `<span class="ib-badge ib-${w.level}">${txt.replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}</span>`;
 }
 
 // v1.619 (Radek): new look — one row per tool: coloured icon, name, one line, ›
@@ -290,7 +319,7 @@ function renderCards(){
     html += `
     <a class="card tl ${isActive?'active':'planned'}" ${isActive?`href="${t.href}"`:'href="javascript:void(0)" aria-disabled="true"'} title="${t.desc.replace(/"/g,'&quot;')}">
       <span class="tl-ico c-${t.color||'blue'}">${iconSvg(t.icon)}</span>
-      <span class="tl-txt"><h3>${t.title}</h3><p>${t.short||t.desc}</p></span>
+      <span class="tl-txt"><h3>${t.title}</h3><p>${t.short||t.desc}</p>${tileBadge(t)}</span>
       ${isActive?`<svg class="tl-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>`:'<span class="code">soon</span>'}
     </a>`;
   });
@@ -304,7 +333,7 @@ function renderDate(){
   const d = new Date();
   const opts = {day:'2-digit', month:'short', year:'numeric'};
   document.getElementById('todayDate').textContent = d.toLocaleDateString('en-GB', opts).toUpperCase();
-  document.getElementById('footYear').textContent = 'v1.644 · ' + d.getFullYear();
+  document.getElementById('footYear').textContent = 'v1.646 · ' + d.getFullYear();
 }
 
 renderCards();

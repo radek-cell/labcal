@@ -1,4 +1,4 @@
-(window.LabCalBuild = window.LabCalBuild || {})['labcal_shell.js'] = 'v1.644';  // file version — see labcal_build.js
+(window.LabCalBuild = window.LabCalBuild || {})['labcal_shell.js'] = 'v1.646';  // file version — see labcal_build.js
 /* LabCal v1.620 (logo) / v1.619 — side menu on every page (UI redesign, stage 1).
  * ---------------------------------------------------------------------------
  * Radek (6 Nov 2026): the "Licznik Prądu" look — a menu down the left side on
@@ -29,7 +29,7 @@
   var html = doc.documentElement;
 
   var PAGE = (String(global.location.pathname).split('/').pop() || 'index.html').toLowerCase();
-  var SECTION_PAGES = { 'index.html': 1, 'calibration.html': 1, 'tools.html': 1, 'monitoring_systems.html': 1, 'live_probes.html': 1 };
+  var SECTION_PAGES = { 'index.html': 1, 'calibration.html': 1, 'tools.html': 1, 'monitoring_systems.html': 1, 'live_probes.html': 1, 'icebath.html': 1 };   // v1.646: Ice bath check
   var KIND = SECTION_PAGES[PAGE] ? 'section' : 'work';
   html.classList.add('lcs', 'lcs-' + KIND);
 
@@ -155,7 +155,7 @@
     if (PAGE === 'index.html') return 'today';
     if (PAGE === 'calibration.html') return 'jobs';
     if (PAGE === 'live_probes.html') return 'probes';
-    if (PAGE === 'tools.html' || PAGE === 'data_logger_viewer.html' || PAGE === 'pdf_merge_reorder.html') return 'tools';
+    if (PAGE === 'tools.html' || PAGE === 'data_logger_viewer.html' || PAGE === 'pdf_merge_reorder.html' || PAGE === 'icebath.html') return 'tools';
     return 'worksheets';
   }
   function activeId() {

@@ -1,4 +1,4 @@
-(window.LabCalBuild = window.LabCalBuild || {})['labcal_jobpack.js'] = 'v1.644';  // file version — see labcal_build.js
+(window.LabCalBuild = window.LabCalBuild || {})['labcal_jobpack.js'] = 'v1.646';  // file version — see labcal_build.js
 /* ---------------------------------------------------------------------
    LabCal — job pack & certificate check (v1.550)
    ---------------------------------------------------------------------
@@ -15,7 +15,11 @@
    on record in LabCal but are not packed).
    v1.643: VOIDED certificates go in too, for LabCal Office — in voided/,
    listed in the manifest (voided: [...], with reason, who, when) and marked
-   on their unit — but NEVER in the merged _ALL_certificates.pdf.
+   on their unit.
+   v1.645 (Radek): they ALSO go in the merged _ALL_certificates.pdf, where
+   their number falls, crossed out in red with the reason, who, when, and that
+   the number stays held for the voided certificate (never used again). The
+   files in certificates/ and voided/ are unchanged.
 
    CHECK — pick PDFs (or a job pack ZIP) from Files and LabCal says, for
    each one, whether it is the current certificate it has on record, an
@@ -305,8 +309,12 @@
         : Promise.resolve();
 
       // v1.643: a job whose only certificates are voided still makes a pack (the
-      // office must hear about the voids) — just without a merged certificates PDF
-      return sheetP.then(function () { return certs.length ? C.mergeRecords(certs, summary, onProgress) : { blob: null, none: true }; }).then(function (merged) {
+      // office must hear about the voids).
+      // v1.645: voided certificates go in the merged PDF too, crossed out in red
+      var voidedWithPdf = voided.filter(function (r) { return r.blob; });
+      return sheetP.then(function () {
+        return (certs.length || voidedWithPdf.length) ? C.mergeRecords(certs, summary, onProgress, { voided: voidedWithPdf }) : { blob: null, none: true };
+      }).then(function (merged) {
         if (merged.none) {
           return Promise.all([summary ? C.sha256Of(summary) : Promise.resolve(''), jobsheet ? C.sha256Of(jobsheet.blob) : Promise.resolve('')])
             .then(function (h) { if (summary) summary.__sha = h[0]; if (jobsheet) jobsheet.__sha = h[1]; return merged; });
@@ -328,7 +336,7 @@
           certFile[r.id] = 'certificates/' + name;
           entries.push({ name: folder + '/certificates/' + name, data: r.blob });
         });
-        // v1.643: voided certificates — own folder, never in the merged PDF
+        // v1.643: voided certificates — own folder (v1.645: and crossed out in the merged PDF)
         var voidFile = {};
         voided.forEach(function (r) {
           var name = uniqueName('VOIDED_' + (r.filename || ('certificate_' + r.id + '.pdf')));
@@ -344,7 +352,9 @@
         function voidLine(r) {
           return { file: voidFile[r.id] || '', certRef: r.certRef || '', rev: r.rev || 1, sha256: r.sha256 || '',
                    savedAt: r.savedAt || '', sheet: r.sheet || '', serial: r.serial || '', model: r.model || '', uid: r.unitUid || '',
-                   status: 'VOIDED', voidedAt: r.voidedAt || '', voidedBy: r.voidedBy || '', reason: r.voidReason || '' };
+                   status: 'VOIDED', voidedAt: r.voidedAt || '', voidedBy: r.voidedBy || '', reason: r.voidReason || '',
+                   // v1.645: crossed out in red in the merged _ALL_certificates.pdf; its number stays held
+                   inAll: !!(merged.voidedIds && merged.voidedIds.indexOf(r.id) !== -1), numberHeld: true };
         }
         var voidClaimed = {};
 
@@ -391,7 +401,8 @@
         entries.push({ name: folder + '/README.txt', data:
           'LabCal job pack - ' + ref + (customer ? ' - ' + customer : '') + '\r\n' +
           'Created ' + readmeDate() + '\r\n\r\n' +
-          (merged.blob ? part(ref, 'NoJob') + '_ALL_certificates.pdf  - job summary followed by every current certificate\r\n' : '') +
+          (merged.blob ? part(ref, 'NoJob') + '_ALL_certificates.pdf  - job summary followed by every current certificate' +
+            (voided.length ? '; VOIDED certificates are in it too, crossed out in red with the reason (their numbers are held, never used again)' : '') + '\r\n' : '') +
           (jobsheet ? sheetName + '  - the jobsheet this job was loaded from (' + (jobsheet.fileName || '') + ')\r\n' : '') +
           (certs.length ? 'certificates/  - each current certificate on its own\r\n' : '') +
           (voided.length ? 'voided/  - ' + voided.length + ' VOIDED certificate' + (voided.length === 1 ? '' : 's') + ' - NOT valid, kept for the record (reasons in the checklist); never send to the customer\r\n' : '') +
@@ -470,7 +481,7 @@
       add('info', verified, '1 verification', '# verifications');
       add('info', voidedList.map(function (r) {
         return [r.model || '', r.serial || 'no serial', r.certRef || r.filename || ''].filter(Boolean).join(' · ') + (r.voidReason ? ' — ' + r.voidReason : '');
-      }), '1 VOIDED certificate — goes in the pack marked VOIDED, not in the merged PDF', '# VOIDED certificates — go in the pack marked VOIDED, not in the merged PDF');
+      }), '1 VOIDED certificate — goes in the pack marked VOIDED, and crossed out in red in the merged PDF', '# VOIDED certificates — go in the pack marked VOIDED, and crossed out in red in the merged PDF');
       add('info', notReq, '1 unit marked not required', '# units marked not required');
       return {
         ref: ref, total: devices.length, certificates: certs.length, voided: voidedList.length,

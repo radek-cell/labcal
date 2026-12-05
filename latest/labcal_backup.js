@@ -1,4 +1,4 @@
-(window.LabCalBuild = window.LabCalBuild || {})['labcal_backup.js'] = 'v1.644';  // file version — see labcal_build.js
+(window.LabCalBuild = window.LabCalBuild || {})['labcal_backup.js'] = 'v1.646';  // file version — see labcal_build.js
 /* ---------------------------------------------------------------------
    LabCal — backup & restore
    ---------------------------------------------------------------------
@@ -16,6 +16,7 @@
      • certificate DETAILS (never the PDFs — see below)
      • v1.576: the on-device error log (for reading; never restored)
      • v1.590: the certificate register (one line per certificate, no PDF)
+     • v1.646: finished weekly ice bath checks (LAB17)
 
    Certificate PDFs are deliberately NOT embedded. An early version did, and
    13 certificates produced a 23 MB single-line JSON that crashed the Files
@@ -33,6 +34,7 @@
      • snapshots    — taken when absent or newer
      • certificates — added when not already present (filename + time)
      • register     — lines added when not already present (v1.590)
+     • ice bath     — checks added when not already present (v1.646)
    --------------------------------------------------------------------- */
 (function (global) {
   'use strict';
@@ -101,6 +103,8 @@
       // v1.576: the on-device error log, so a problem in the field can be
       // looked at later. Carried for reading only — restore never brings it back.
       errlog: readJson('labcal.errlog', []),
+      // v1.646: finished weekly ice bath checks (LAB17) — they exist nowhere else
+      icebath: readJson('labcal.icebath.checks', []),
       certificates: []
     };
 
@@ -349,6 +353,15 @@
       return e && e.id && e.key && e.job && !haveBin[e.id] && !jobs[e.key];
     });
     if (addBin.length) { writeJson('labcal.jobsheet.bin', localBin.concat(addBin)); report.binJobs = addBin.length; }
+
+    // --- v1.646: ice bath checks — the ones not on this iPad are added (by id)
+    report.icebath = global.LabCalIceBath ? global.LabCalIceBath.mergeChecks(pack.icebath) : (function () {
+      var have = readJson('labcal.icebath.checks', []); if (!Array.isArray(have)) have = [];
+      var ids = {}; have.forEach(function (c) { if (c && c.id) ids[c.id] = 1; });
+      var add = (Array.isArray(pack.icebath) ? pack.icebath : []).filter(function (c) { return c && c.id && c.date && c.status === 'final' && !ids[c.id]; });
+      if (add.length) writeJson('labcal.icebath.checks', have.concat(add));
+      return add.length;
+    })();
 
     // --- unit snapshots: taken when absent or newer
     Object.keys(pack.units || {}).forEach(function (key) {

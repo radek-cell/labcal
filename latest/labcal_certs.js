@@ -1,4 +1,4 @@
-(window.LabCalBuild = window.LabCalBuild || {})['labcal_certs.js'] = 'v1.644';  // file version — see labcal_build.js
+(window.LabCalBuild = window.LabCalBuild || {})['labcal_certs.js'] = 'v1.646';  // file version — see labcal_build.js
 /* ---------------------------------------------------------------------
    LabCal — the day's certificates
    ---------------------------------------------------------------------
@@ -685,29 +685,121 @@
   // certificate-number order), optional cover first. Used by the job pack,
   // which spans every day of a job. Same per-file rules as mergeDay: one
   // unreadable certificate is skipped, never sinks the whole file.
-  function mergeRecords(records, cover, onProgress) {
-    var list = (records || []).filter(function (r) { return r && r.blob; }).slice().sort(byCertNumber);
+  // v1.645 (Radek): a VOIDED certificate in the job pack's merged
+  // _ALL_certificates.pdf. Its pages go in where its number falls, crossed out
+  // in red, with a red box saying why it was voided, who voided it and when,
+  // and that its number stays held for it (never used again). Only this merged
+  // copy is marked — the stored PDF and the one in voided/ stay byte-for-byte
+  // as they were (their fingerprints must still match for Check certificates).
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function voidWhen(iso) {
+    var d = new Date(iso || '');
+    if (isNaN(d.getTime())) return '';
+    function p2(n) { return (n < 10 ? '0' : '') + n; }
+    return d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear() + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+  }
+  // The standard PDF font has no Polish letters etc.: map them to plain ones,
+  // and anything it still cannot draw becomes "?" (never an error mid-merge).
+  function pdfSafe(font, text) {
+    var t = String(text || '').replace(/[\u0141]/g, 'L').replace(/[\u0142]/g, 'l')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"')
+      .replace(/\s+/g, ' ').trim();
+    var out = '';
+    for (var i = 0; i < t.length; i++) {
+      var ch = t.charAt(i);
+      try { font.widthOfTextAtSize(ch, 10); out += ch; } catch (e) { out += '?'; }
+    }
+    return out;
+  }
+  function wrapText(font, text, size, maxW) {
+    var words = String(text || '').split(' '), lines = [], line = '';
+    words.forEach(function (w) {
+      var tryLine = line ? line + ' ' + w : w;
+      if (font.widthOfTextAtSize(tryLine, size) <= maxW || !line) line = tryLine;
+      else { lines.push(line); line = w; }
+    });
+    if (line) lines.push(line);
+    return lines;
+  }
+  function voidStampLines(rec) {
+    var no = rec.certRef || rec.filename || '';
+    var when = voidWhen(rec.voidedAt);
+    return {
+      head: 'VOIDED - NOT A VALID CERTIFICATE',
+      lines: [
+        'Reason: ' + (rec.voidReason || 'not given'),
+        'Voided' + (when ? ' ' + when : '') + (rec.voidedBy ? ' by ' + rec.voidedBy : ''),
+        'Certificate number ' + no + ' is held for this voided certificate and will never be used again.' +
+          (rec.serial ? ' Unit ' + (rec.model ? rec.model + ' ' : '') + rec.serial + ' gets a new certificate number when it is calibrated again.' : '')
+      ]
+    };
+  }
+  function stampVoidedPage(PDFLib, page, fonts, rec) {
+    var red = PDFLib.rgb(0.82, 0.07, 0.07);
+    var sz = page.getSize(), w = sz.width, h = sz.height;
+    var m = 14;
+    // crossed out: red frame and both diagonals, see-through so the certificate stays readable
+    page.drawRectangle({ x: m, y: m, width: w - 2 * m, height: h - 2 * m, borderColor: red, borderWidth: 3, borderOpacity: 0.85, opacity: 0 });
+    page.drawLine({ start: { x: m, y: m }, end: { x: w - m, y: h - m }, thickness: 4, color: red, opacity: 0.55 });
+    page.drawLine({ start: { x: m, y: h - m }, end: { x: w - m, y: m }, thickness: 4, color: red, opacity: 0.55 });
+    // the box in the middle: why, who, when, number held
+    var st = voidStampLines(rec);
+    var bw = Math.min(w - 80, 460), pad = 12, headSize = 18, size = 10.5, lead = 14;
+    var body = [];
+    st.lines.forEach(function (l) { body = body.concat(wrapText(fonts.reg, pdfSafe(fonts.reg, l), size, bw - 2 * pad)); });
+    var bh = pad + headSize + 8 + body.length * lead + pad - 4;
+    var bx = (w - bw) / 2, by = (h - bh) / 2;
+    page.drawRectangle({ x: bx, y: by, width: bw, height: bh, color: PDFLib.rgb(1, 1, 1), opacity: 0.93, borderColor: red, borderWidth: 2.5 });
+    var head = pdfSafe(fonts.bold, st.head);
+    var hw = fonts.bold.widthOfTextAtSize(head, headSize);
+    var ty = by + bh - pad - headSize + 4;
+    page.drawText(head, { x: bx + (bw - hw) / 2, y: ty, size: headSize, font: fonts.bold, color: red });
+    ty -= 8 + lead - 2;
+    body.forEach(function (l) {
+      page.drawText(l, { x: bx + pad, y: ty, size: size, font: fonts.reg, color: red });
+      ty -= lead;
+    });
+  }
+
+  // opts.voided (v1.645): voided records to put in too, crossed out in red,
+  // in certificate-number order with the others.
+  function mergeRecords(records, cover, onProgress, opts) {
+    opts = opts || {};
+    var cur = (records || []).filter(function (r) { return r && r.blob; });
+    var vd = (opts.voided || []).filter(function (r) { return r && r.blob; });
+    var list = cur.map(function (r) { return { rec: r, v: false }; })
+      .concat(vd.map(function (r) { return { rec: r, v: true }; }))
+      .sort(function (a, b) { return byCertNumber(a.rec, b.rec); });
     if (!list.length) return Promise.reject(new Error('There are no certificates to merge.'));
     return loadPdfLib().then(function (PDFLib) {
       return PDFLib.PDFDocument.create().then(function (out) {
         dayOnlyDates(out);   // v1.594: date only in the merged PDF's properties
-        var ids = [];
-        function addBuf(blob) {
+        var ids = [], voidedIds = [], fonts = null;
+        function getFonts() {
+          if (fonts) return Promise.resolve(fonts);
+          return Promise.all([out.embedFont(PDFLib.StandardFonts.Helvetica), out.embedFont(PDFLib.StandardFonts.HelveticaBold)])
+            .then(function (f) { fonts = { reg: f[0], bold: f[1] }; return fonts; });
+        }
+        function addBuf(blob, voidRec) {
           return blobToArrayBuffer(blob)
             .then(function (buf) { return PDFLib.PDFDocument.load(buf); })
             .then(function (src) { return out.copyPages(src, src.getPageIndices()); })
-            .then(function (pages) { pages.forEach(function (pg) { out.addPage(pg); }); });
+            .then(function (pages) {
+              pages.forEach(function (pg) { out.addPage(pg); });
+              if (!voidRec) return;
+              return getFonts().then(function (f) { pages.forEach(function (pg) { stampVoidedPage(PDFLib, pg, f, voidRec); }); });
+            });
         }
         var chain = cover ? addBuf(cover).catch(function (e) { console.warn('Summary cover skipped:', e); }) : Promise.resolve();
-        list.forEach(function (rec, i) {
+        list.forEach(function (item, i) {
           chain = chain.then(function () {
             if (onProgress) onProgress(i + 1, list.length);
-            return addBuf(rec.blob).then(function () { ids.push(rec.id); })
-              .catch(function (e) { console.warn('Skipped ' + rec.filename + ' while merging:', e); });
+            return addBuf(item.rec.blob, item.v ? item.rec : null).then(function () { (item.v ? voidedIds : ids).push(item.rec.id); })
+              .catch(function (e) { console.warn('Skipped ' + item.rec.filename + ' while merging:', e); });
           });
         });
         return chain.then(function () { return out.save(); }).then(function (bytes) {
-          return { blob: new Blob([bytes], { type: 'application/pdf' }), count: ids.length, ids: ids };
+          return { blob: new Blob([bytes], { type: 'application/pdf' }), count: ids.length, ids: ids, voidedIds: voidedIds };
         });
       });
     });

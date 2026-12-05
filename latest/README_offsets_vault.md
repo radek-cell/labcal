@@ -3,6 +3,30 @@
 Load each offsets file **once, on the home page**. Every worksheet then picks it
 up automatically until the reference thermometer's certificate expires.
 
+## v1.646 — Ice bath check (LAB17) in Tools + reminder on Today
+
+- New Tools tile **Ice bath check (LAB17)** → `icebath.html` (behind the Tools PIN like every tool). Logic + PDF in `labcal_icebath.js`.
+- Weekly 0 °C check of the **Dostmann** PT100 probes (LAB17 Ice Bath Verification Procedure, Issue 1 Nov 2026; Ice Bath Results Sheet Issue 1 Nov 2026). Not for Fluke / Comark.
+- From the Dostmann offsets file already loaded: engineer, DRT serial + valid-until, ETI (room thermometer) list, probes and each probe's **"0" correction** (the 0 °C point the worksheets never use, v1.602).
+- The Excel sheet's formulas, unchanged: Corrected = Measured + correction; **PASS if |Corrected| ≤ 0.05 °C**, else INVESTIGATE + "Inform Lab Manager"; "PROBE INVESTIGATION ACTIONS REQUIRED — PROBE(S): …". Worked in whole thousandths (readings max 3 decimals), so 0.030 + 0.020 = 0.050 is PASS exactly (Excel's floating point can tip it over).
+- Probes shown in DRT pairs (A on T1 + B on T2): 1A+4B, 2A+5B, 3A+6B. ± button for the sign. Blank reading = not tested (named on the PDF).
+- Finish is refused until everything the sheet asks for is there (bath/jig ID, ETI, room temp, 4 Yes/No, condition, the two investigation questions when a probe fails, a note when a probe is not "Good" or a preparation answer is "No"); DRT certificate expired on the check date or a future date also refused.
+- A finished check never changes (a mistake = a new check); it keeps its own copy of the corrections and the offsets file name. Draft autosaved.
+- PDF A4 in the worksheet style (LABCOLD header, probes as columns like the Excel sheet, signature in Dancing Script, laboratory sign-off left blank). File `IceBath_<Engineer>_<YYYY-MM-DD>.pdf`.
+- **Today**: new "Ice bath" chip next to Offline / Dostmann / Backup (only when a Dostmann file is loaded): Monday not done → amber "due today"; Tue–Sun not done → red "not done this week"; done all PASS → green "done Mon 7 Dec"; done with a fail → amber "INVESTIGATE 6B". Tap → the check. Same state on the Tools tile.
+- Backup carries the finished checks (`icebath`), restore adds the missing ones.
+- No change to any worksheet calculation, tolerance, rounding, numbering or certificate layout.
+
+## v1.645 — VOIDED certificates crossed out in red in the job pack's ALL file
+
+- The job pack's merged `<JOB>_ALL_certificates.pdf` now includes VOIDED certificates, in certificate-number order with the current ones.
+- Every page of a voided certificate in that file is crossed out in red (red frame + both diagonals) with a red box: "VOIDED - NOT A VALID CERTIFICATE", the reason, when and by whom it was voided, and that its certificate number is held for it and will never be used again.
+- Only the merged copy is marked. `certificates/` and `voided/` files are unchanged (same fingerprint, Check certificates still works).
+- A job whose only certificate is voided now gets an ALL file too (summary + the crossed-out certificate).
+- "Merge job & share" (customer, from the certificate list) still leaves voided ones out.
+- Checklist: each `voided[]` entry has `inAll` and `numberHeld`. README in the pack says the voided ones are in the ALL file.
+- No calculation, tolerance, rounding, numbering or certificate layout change.
+
 ## v1.644 — Full IBB certificate with "N/A" comments is one page
 
 Radek (22 Nov 2026, ENQ146211): a full IBB certificate (adjustment required +
