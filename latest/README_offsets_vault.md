@@ -3,6 +3,12 @@
 Load each offsets file **once, on the home page**. Every worksheet then picks it
 up automatically until the reference thermometer's certificate expires.
 
+## v1.647 — Ice bath: exactly 3 decimals · job list "Invalid Date" fixed
+
+- **Ice bath check:** a probe reading is accepted only with **exactly 3 decimals**, as the DRT shows it (`0.030`, `-0.004`). `0.03`, `-0.1` or `0` → the box turns red, no corrected value or result, the row says *"3 decimals (e.g. 0.030)"*, the red investigation banner ignores it, and **Finish** is refused: *"Probe 1A: "0.03" must have exactly 3 decimals (e.g. 0.030)"*. More than 3 decimals is refused as before. Blank = not tested, as before. The PASS/INVESTIGATE sum is unchanged.
+- **Job list:** a done unit showed **"Invalid Date"** after its certificate number. The done time is a full time stamp; the date reader only understood `YYYY-MM-DD`. Now it shows the UK calendar day (e.g. *Sat 5 Dec*). Display only — no change to job data, certificates or numbering.
+- No change to any worksheet calculation, tolerance, rounding, certificate numbering or certificate layout.
+
 ## v1.646 — Ice bath check (LAB17) in Tools + reminder on Today
 
 - New Tools tile **Ice bath check (LAB17)** → `icebath.html` (behind the Tools PIN like every tool). Logic + PDF in `labcal_icebath.js`.

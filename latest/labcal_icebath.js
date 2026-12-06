@@ -1,4 +1,4 @@
-(window.LabCalBuild = window.LabCalBuild || {})['labcal_icebath.js'] = 'v1.646';  // file version — see labcal_build.js
+(window.LabCalBuild = window.LabCalBuild || {})['labcal_icebath.js'] = 'v1.647';  // file version — see labcal_build.js
 /* ---------------------------------------------------------------------
    LabCal — weekly ice bath check of the Dostmann PT100 probes (v1.646)
    ---------------------------------------------------------------------
@@ -72,6 +72,13 @@
   }
   function tooManyDecimals(text) {
     return /[.,]\d{4,}/.test(String(text || ''));
+  }
+  // v1.647: a reading is accepted only with exactly 3 decimals, as the DRT
+  // shows it ("0.030", "-0.004"). "0.03", "-0.1" or "0" → true (refused).
+  function notThreeDecimals(text) {
+    var s = String(text == null ? '' : text).trim().replace(/[−‒–—]/g, '-');
+    if (!s) return false;
+    return !/^[+-]?\d*[.,]\d{3}$/.test(s);
   }
 
   // ---- the Excel sheet's three formulas ------------------------------------
@@ -209,6 +216,7 @@
       var txt = String(p.measured || '').trim();
       if (!txt) return;
       if (tooManyDecimals(txt)) { out.push('Probe ' + p.key + ': "' + txt + '" has more than 3 decimals — type it as the DRT shows it.'); return; }
+      if (parseMilli(txt) != null && notThreeDecimals(txt)) { out.push('Probe ' + p.key + ': "' + txt + '" must have exactly 3 decimals (e.g. ' + fmtMilli(parseMilli(txt)) + ') — type it as the DRT shows it.'); return; }
       var m = parseMilli(txt);
       if (m == null) { out.push('Probe ' + p.key + ': "' + txt + '" is not a number.'); return; }
       if (Math.abs(m) > 5000) out.push('Probe ' + p.key + ': ' + txt + ' °C is outside -5 … 5 °C — check the reading.');
@@ -439,7 +447,7 @@
   global.LabCalIceBath = {
     TOL_MILLI: TOL_MILLI, TOL_TEXT: TOL_TEXT, CONDITIONS: CONDITIONS, PREP: PREP, CHANGE_EVENT: CHANGE_EVENT,
     DOC_REF: DOC_REF, KEY_CHECKS: KEY_CHECKS, KEY_DRAFT: KEY_DRAFT,
-    parseMilli: parseMilli, milliOfNumber: milliOfNumber, fmtMilli: fmtMilli, tooManyDecimals: tooManyDecimals,
+    parseMilli: parseMilli, milliOfNumber: milliOfNumber, fmtMilli: fmtMilli, tooManyDecimals: tooManyDecimals, notThreeDecimals: notThreeDecimals,
     evaluate: evaluate, probesFromOffsets: probesFromOffsets, pairs: pairs, sideOf: sideOf,
     isoOf: isoOf, mondayOf: mondayOf, labelDate: labelDate, labelDay: labelDay, shortDay: shortDay, monthLabel: monthLabel,
     checks: checks, sortedChecks: sortedChecks, getCheck: getCheck, addCheck: addCheck, mergeChecks: mergeChecks,

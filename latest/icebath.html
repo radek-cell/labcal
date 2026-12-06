@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="labcal-build" content="v1.646">
+<meta name="labcal-build" content="v1.647">
 <script src="labcal_build.js"></script>
 <script src="labcal_errlog.js"></script>
 <script src="labcal_shell.js"></script>  <!-- v1.619: side menu -->
@@ -318,7 +318,7 @@ table.ib-t{border-collapse:collapse;width:100%;font-size:15px}
 
   <footer>
     <span>LabCal Calibration Suite · offline worksheet toolkit</span>
-    <span id="footYear">v1.646</span>
+    <span id="footYear">v1.647</span>
   </footer>
 </div>
 
@@ -329,7 +329,7 @@ table.ib-t{border-collapse:collapse;width:100%;font-size:15px}
 // Excel "Ice Bath Results Sheet" formulas); this page is the form only.
 // ---------------------------------------------------------------------
 const IB = window.LabCalIceBath;
-const APP_VERSION = 'v1.646';
+const APP_VERSION = 'v1.647';
 const $ = id => document.getElementById(id);
 const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let D = null;          // the draft being filled in
@@ -455,14 +455,15 @@ function fillStep2(){
 function refreshRow(tr, p){
   const txt = String(p.measured || '').trim();
   const e = IB.evaluate(txt, p.corr0);
-  const bad = txt && (IB.tooManyDecimals(txt) || e.measured == null);
+  const bad = txt && (IB.tooManyDecimals(txt) || IB.notThreeDecimals(txt) || e.measured == null);
   tr.querySelector('[data-f="measured"]').classList.toggle('badnum', !!bad);
-  tr.querySelector('[data-o="corr"]').innerHTML = e.corrected == null ? '' : '<b>' + esc(IB.fmtMilli(e.corrected)) + '</b>';
-  tr.querySelector('[data-o="res"]').innerHTML = bad ? '<span class="ib-invt" style="font-weight:600">check the number</span>' : e.result === 'PASS' ? '<span class="ib-pass">PASS</span>' : e.result ? '<span class="ib-invt">INVESTIGATE</span>' : (txt ? '' : '<span style="color:#8A99A6">not tested</span>');
-  tr.querySelector('[data-o="act"]').innerHTML = e.action === 'N/A' ? 'N/A' : e.action ? '<span class="ib-invt" style="font-weight:650">Inform Lab Manager</span>' : '';
-  tr.classList.toggle('inv', e.result === 'INVESTIGATE');
+  tr.querySelector('[data-o="corr"]').innerHTML = (bad || e.corrected == null) ? '' : '<b>' + esc(IB.fmtMilli(e.corrected)) + '</b>';
+  const need3 = txt && !IB.tooManyDecimals(txt) && e.measured != null && IB.notThreeDecimals(txt);
+  tr.querySelector('[data-o="res"]').innerHTML = need3 ? '<span class="ib-invt" style="font-weight:600">3 decimals (e.g. ' + esc(IB.fmtMilli(e.measured)) + ')</span>' : bad ? '<span class="ib-invt" style="font-weight:600">check the number</span>' : e.result === 'PASS' ? '<span class="ib-pass">PASS</span>' : e.result ? '<span class="ib-invt">INVESTIGATE</span>' : (txt ? '' : '<span style="color:#8A99A6">not tested</span>');
+  tr.querySelector('[data-o="act"]').innerHTML = bad ? '' : e.action === 'N/A' ? 'N/A' : e.action ? '<span class="ib-invt" style="font-weight:650">Inform Lab Manager</span>' : '';
+  tr.classList.toggle('inv', !bad && e.result === 'INVESTIGATE');
 }
-function invKeys(){ return D.probes.filter(p => IB.evaluate(p.measured, p.corr0).result === 'INVESTIGATE').map(p => p.key); }
+function invKeys(){ return D.probes.filter(p => !IB.notThreeDecimals(String(p.measured || '').trim()) && IB.evaluate(p.measured, p.corr0).result === 'INVESTIGATE').map(p => p.key); }
 function refreshInv(){
   const inv = invKeys();
   $('invBanner').hidden = !inv.length;
@@ -529,7 +530,7 @@ function openCheck(id){
 }
 $('btnViewBack').onclick = () => { show('vList'); renderList(); };
 
-document.getElementById('footYear').textContent = 'v1.646 · ' + new Date().getFullYear();
+document.getElementById('footYear').textContent = 'v1.647 · ' + new Date().getFullYear();
 if(location.hash === '#new' && dostmann().raw){ startOrResume(); } else { show('vList'); renderList(); }
 window.addEventListener('pageshow', () => { if(!$('vList').hidden) renderList(); });
 </script>

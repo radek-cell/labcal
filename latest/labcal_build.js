@@ -18,7 +18,7 @@
  */
 (function (global) {
   'use strict';
-  var VERSION = 'v1.646';
+  var VERSION = 'v1.647';
   var reg = global.LabCalBuild = global.LabCalBuild || {};
   reg['labcal_build.js'] = VERSION;
 
