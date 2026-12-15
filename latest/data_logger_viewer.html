@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="labcal-build" content="v1.647">
+<meta name="labcal-build" content="v1.649">
 <script src="labcal_build.js"></script>
 <script src="labcal_errlog.js"></script>
 <script src="labcal_shell.js"></script>  <!-- v1.619: side menu -->
@@ -825,7 +825,9 @@ const EVENT_CODES = {
   '[53]':{d:'Low battery warning cleared', g:'battery'},
   '[60]':{d:'Settings changed',            g:'status'},
   '[61]':{d:'Serial number or name changed', g:'status'},
-  '[70]':{d:'Alarms/warnings muted',       g:'status'}
+  '[70]':{d:'Alarms/warnings muted',       g:'status'},
+  /* v1.648: Labcold Engineer / the controller logs a clock change as its own row */
+  'DateTimeChange':{d:'Clock adjusted', g:'status'}
 };
 /* Labcold logs numbered codes; the blood bank recorder logs plain sentences */
 function codeInfo(c){
@@ -1062,18 +1064,34 @@ function parse24(text, fileName){
   let comp=null, door=0, power=0, alarm=0, sawDoor=false;
   const byDate=new Map();
   let lastStamp=null;
+  /* v1.648 (Radek): T2 switched off on the controller is not a probe — it still
+     logs a number, but it is neither drawn nor assessed. Each Minute row states
+     "T2 Enabled"; event rows say N/A and follow the last Minute row (or the
+     configuration block before the first one). */
+  let t2on = !/^off$/i.test(cfg['t2 enabled']||'');
+  let t2Off=false;
 
   for(let i=dHdr+1;i<lines.length;i++){
     const L=lines[i];
     if(!L || !L.trim()) continue;
     const p=L.split(',').map(s=>s.trim());
     const type=p[0];
-    if(type==='DateTimeChange') continue;               // clock adjustment, no reading
     const dt=p[1];
     const dm=dt && dt.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
     if(!dm) continue;
     const dateKey = dm[3]+'-'+pad(+dm[2])+'-'+pad(+dm[1]);
     const mins = (+dm[4])*60 + (+dm[5]);
+    /* v1.648: the controller's clock was set — no reading, but it belongs in the
+       events table (a and b stay null so it never counts as a reading) */
+    if(type==='DateTimeChange'){
+      if(!byDate.has(dateKey)) byDate.set(dateKey,[]);
+      byDate.get(dateKey).push({m:mins, a:null, b:null, e:null,
+        d:door, c:(comp===null?0:comp), x:alarm, p:power, rt:'DateTimeChange', ev:1});
+      continue;
+    }
+    if(/^on$/i.test(p[5]||'')) t2on=true;
+    else if(/^off$/i.test(p[5]||'')) t2on=false;
+    if(!t2on) t2Off=true;
 
     const ev = p[7];
     if(ev==='On')  { if(comp===null && lastStamp===null) comp=0; comp=1; }
@@ -1094,7 +1112,7 @@ function parse24(text, fileName){
     if(!byDate.has(dateKey)) byDate.set(dateKey,[]);
     byDate.get(dateKey).push({
       m: mins,
-      a: num(p[2]), b: num(p[3]), e: num(p[4]),
+      a: num(p[2]), b: t2on ? num(p[3]) : null, e: num(p[4]),
       d: door, c: comp, x: alarm, p: power,
       rt: code
     });
@@ -1115,6 +1133,7 @@ function parse24(text, fileName){
       serial: serial,
       hasDoor: sawDoor,
       hasT3: rows.some(r=>r.e!==null),
+      t2Off: t2Off,
       fileLimits: (loA!==null && hiA!==null) ? {lo:loA, hi:hiA} : null,
       t3Limits: (num(cfg['t3 low limit'])!==null && num(cfg['t3 high alarm'])!==null)
                 ? {lo:num(cfg['t3 low limit']), hi:num(cfg['t3 high alarm'])} : null,
@@ -1404,6 +1423,7 @@ async function ingest(files){
         prev.iv = medianInterval(prev.rows);
         prev._fk = null;
         if(d.hasT3) prev.hasT3=true;
+        if(d.t2Off) prev.t2Off=true;   // v1.648
       }else{
         DAYS.set(d.date, d); dayCount++;
       }
@@ -1496,7 +1516,8 @@ function dayStats(day, lim){
     min: n?mn:null, max: n?mx:null,
     mean: n?sum/n:null,
     mkt: n? (-10000/Math.log(mkt/n))-273.15 : null,
-    outMin: Math.round(out), total: Math.round(tot), samples: day.rows.length,
+    outMin: Math.round(out), total: Math.round(tot),
+    samples: day.rows.length - day.rows.filter(r=>r.rt==='DateTimeChange').length,   // v1.648: a clock change is not a reading
     doors, compPct: tot?comp/tot*100:0, bad: anyBad,
     inPct: tot? (tot-out)/tot*100 : 0
   };
@@ -2966,7 +2987,9 @@ function afterLoad(){
   const chipT2=$('.chip[data-s="t2"]');
   if(!anyT2){
     SHOW.t2=false; chipT2.classList.remove('on'); chipT2.disabled=true;
-    chipT2.title='This controller does not log a T2 probe';
+    chipT2.title = [...DAYS.values()].some(d=>d.t2Off)
+      ? 'T2 is switched off on the controller — not drawn or assessed'
+      : 'This controller does not log a T2 probe';
     /* with a third probe fitted, 'all' already ignores the empty T2 — leave it alone */
     if(!HAS_T3 && LIMITS.chan!=='1'){ LIMITS.chan='1'; LIMITS._autoChan=true; $('#chan').value='1'; }
   }else{
@@ -2977,6 +3000,9 @@ function afterLoad(){
     }
   }
   $('#chan').value = LIMITS.chan;   /* keep the dropdown in step with what is actually assessed */
+  /* v1.648: no T2 data (absent or switched off) — say what "all" really covers */
+  $('#chan').querySelector('option[value="all"]').textContent = anyT2 ? 'T1, T2 and T3' : 'T1 and T3';
+  $('#legT2').parentElement.hidden = !anyT2;
   /* ---- blood bank recorder: Air and Load probes, each with its own band ---- */
   const isIBB = META.range==='IBB';
   CHL = isIBB ? {a:'Air', b:'Load', e:'T3'} : {a:'T1', b:'T2', e:'T3'};
@@ -3069,6 +3095,9 @@ function renderInstrument(){
     row(META.range==='24'?'Fridge type':'Unit type', META.unit||'—') +
     row(META.range==='24'||META.range==='IBB'?'Serial number':'Controller PN', META.pn||'—') +
     (META.fw? row('Firmware', META.fw):'') +
+    ([...DAYS.values()].some(d=>d.t2Off)
+      ? row('T2 probe', [...DAYS.values()].every(d=>d.t2Off && !d.rows.some(r=>r.b!==null))
+                          ? 'Off — not assessed' : 'Off part of the time') : '') +
     (META.range!=='IBB'? row('Set point', META.setpoint===null?'—':t1(META.setpoint)+' °C'):'') +
     (LIMITS.dual
       ? row('Air limits', t1(LIMITS.lo)+' to '+t1(LIMITS.hi)+' °C') +

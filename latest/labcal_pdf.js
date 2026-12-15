@@ -1,4 +1,4 @@
-(window.LabCalBuild = window.LabCalBuild || {})['labcal_pdf.js'] = 'v1.647';  // file version — see labcal_build.js
+(window.LabCalBuild = window.LabCalBuild || {})['labcal_pdf.js'] = 'v1.649';  // file version — see labcal_build.js
 /* ---------------------------------------------------------------------
    LabCal — certificate PDF render settings
    ---------------------------------------------------------------------
@@ -39,7 +39,7 @@
     max: {
       id: 'max', name: 'Maximum',
       scale: 2, quality: 0.98,
-      note: 'The original setting — around 1 MB per certificate.'
+      note: 'The original setting — around 1 MB per worksheet.'
     }
   };
 

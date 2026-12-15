@@ -3,6 +3,20 @@
 Load each offsets file **once, on the home page**. Every worksheet then picks it
 up automatically until the reference thermometer's certificate expires.
 
+## v1.649 — "certificate" → "worksheet" wording
+
+- The finished LabCal document is a **Calibration / Verification Worksheet**, not a certificate (decision with Quality, 10 Dec 2026). Screens, buttons, messages and the words LabCal prints now say **worksheet**; where that could be mistaken for the form on the screen they say **worksheet PDF**. RZ…-001 is the **worksheet number**. "Check certificate" → **Check worksheet**, "certified" unit → **completed**.
+- On PDFs: the VOIDED stamp reads *"VOIDED - NOT A VALID WORKSHEET"*; the job summary's last column is **Worksheet No** (was Certificate) and its note says *"Worksheets are issued separately per unit."* The worksheets' own PDF layout is unchanged.
+- **Unchanged on purpose:** the reference thermometer's and probes' calibration **certificate** (offsets file, validity warnings); file and folder names in the job pack (`…_ALL_certificates.pdf`, `certificates/`), PDF properties and the Excel field "Certificate No", so older packs and files still open and LabCal Office still reads new packs.
+- Words only. No change to any calculation, tolerance, rounding, numbering, storage, checks or to saved data.
+
+## v1.648 — Data Logger Viewer: T2 switched off is not drawn or assessed · "Clock adjusted" events
+
+- **T2 switched off on the controller** (Labcold 24 range CSV, column *T2 Enabled* = `Off`): the controller still logs a number for T2, but it is now **not drawn and not assessed** — no verdict, no out-of-range minutes, no statistics for T2. The T2 chip is greyed (*"T2 is switched off on the controller — not drawn or assessed"*), Assess shows *"T1 and T3"*, the T2 legend is hidden, and the Instrument panel says *"T2 probe: Off — not assessed"* (or *"Off part of the time"* when it was switched on/off during the period — only the rows with `On` are assessed).
+- **Clock changes:** a `DateTimeChange` row (the controller's clock was set) now appears in **Controller events** as *"Clock adjusted"*. It is not a reading and does not count in the number of readings.
+- Checked against two Labcold Engineer exports: T2 On file — identical result (1518 rows, 0 differences); T2 Off file — only T2 changed (all blank), T1/T3/times/compressor/door/events unchanged, plus one "Clock adjusted" row.
+- Data Logger Viewer only. No change to any worksheet calculation, tolerance, rounding, certificate numbering or certificate layout.
+
 ## v1.647 — Ice bath: exactly 3 decimals · job list "Invalid Date" fixed
 
 - **Ice bath check:** a probe reading is accepted only with **exactly 3 decimals**, as the DRT shows it (`0.030`, `-0.004`). `0.03`, `-0.1` or `0` → the box turns red, no corrected value or result, the row says *"3 decimals (e.g. 0.030)"*, the red investigation banner ignores it, and **Finish** is refused: *"Probe 1A: "0.03" must have exactly 3 decimals (e.g. 0.030)"*. More than 3 decimals is refused as before. Blank = not tested, as before. The PASS/INVESTIGATE sum is unchanged.

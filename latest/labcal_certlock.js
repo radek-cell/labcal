@@ -1,4 +1,4 @@
-(window.LabCalBuild = window.LabCalBuild || {})['labcal_certlock.js'] = 'v1.647';  // file version — see labcal_build.js
+(window.LabCalBuild = window.LabCalBuild || {})['labcal_certlock.js'] = 'v1.649';  // file version — see labcal_build.js
 /* ---------------------------------------------------------------------
    LabCal — a certified unit's worksheet is LOCKED (v1.638)
    ---------------------------------------------------------------------
@@ -82,9 +82,9 @@
       doc.body.insertBefore(bar, doc.body.firstChild);
     }
     var old = doc.getElementById('lcReissueBar'); if (old) old.parentNode.removeChild(old);
-    bar.innerHTML = '<div class="cl-t">✓ Certificate ' + esc(locked.certRef || '') + ' made — this worksheet is locked.' +
-      '<small>To change anything: job list → Re-issue (PIN). That makes a revised certificate.</small></div>' +
-      '<button type="button" class="cl-view">View certificate</button>' +
+    bar.innerHTML = '<div class="cl-t">✓ Worksheet PDF ' + esc(locked.certRef || '') + ' made — this worksheet is locked.' +
+      '<small>To change anything: job list → Re-issue (PIN). That makes a revised worksheet PDF.</small></div>' +
+      '<button type="button" class="cl-view">View worksheet PDF</button>' +
       '<button type="button" class="cl-job">Back to job</button>';
     bar.querySelector('.cl-view').addEventListener('click', function () { showCertificate(); });
     bar.querySelector('.cl-job').addEventListener('click', function () { global.location.href = jobUrl(locked.jobRef, locked.serial); });
@@ -130,7 +130,7 @@
       if (!rec && locked) {
         var bar = doc.getElementById(BAR_ID);
         var t = bar && bar.querySelector('.cl-t small');
-        if (t) t.textContent = 'The PDF of this certificate is not stored on this iPad — open the copy saved in Files, or check the job list.';
+        if (t) t.textContent = 'The PDF of this worksheet is not stored on this iPad — open the copy saved in Files, or check the job list.';
       }
       return rec;
     });

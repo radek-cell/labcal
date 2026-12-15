@@ -1,4 +1,4 @@
-(window.LabCalBuild = window.LabCalBuild || {})['labcal_units.js'] = 'v1.647';  // file version — see labcal_build.js
+(window.LabCalBuild = window.LabCalBuild || {})['labcal_units.js'] = 'v1.649';  // file version — see labcal_build.js
 /* ---------------------------------------------------------------------
    LabCal — per-unit worksheet snapshots
    ---------------------------------------------------------------------
@@ -177,8 +177,8 @@
     if (!prev) return;
     if (standingOf(prev).done) {
       var ok = global.confirm('Serial / job changed from ' + (prev.serial || '?') + (prev.jobRef ? ' (job ' + prev.jobRef + ')' : '') +
-        ' to ' + (newSerial || '?') + '.\n\nA certificate was already issued under the old serial.\n\n' +
-        'OK = this is the same unit: move its saved readings to the new serial (the certificate itself is kept).\n' +
+        ' to ' + (newSerial || '?') + '.\n\nA worksheet PDF was already issued under the old serial.\n\n' +
+        'OK = this is the same unit: move its saved readings to the new serial (the worksheet PDF itself is kept).\n' +
         'Cancel = keep the old saved readings as well.');
       if (!ok) return;
     }
@@ -224,7 +224,7 @@
         'border-radius:10px;margin:8px;padding:12px 14px;font:600 15px/1.35 -apple-system,system-ui,sans-serif';
       d.body.insertBefore(bar, d.body.firstChild);
     }
-    bar.textContent = 'Changed after certificate ' + (r.certRef || '') + ' was made. Tap Generate PDF to issue the revised certificate' +
+    bar.textContent = 'Changed after worksheet PDF ' + (r.certRef || '') + ' was made. Tap Generate PDF to issue the revised worksheet PDF' +
       (r.rev ? ' (rev ' + r.rev + ')' : '') + '. Until then this unit shows RE-ISSUE on the job list and the job pack cannot be saved.';
   }
   function showReissueIfDue(jobRef, serial) {
@@ -475,7 +475,7 @@
     txt.textContent = (full
       ? 'Storage on this iPad is full \u2014 this worksheet\'s readings are NOT being saved. '
       : 'Could not save this worksheet\'s readings to the iPad. ') +
-      'Generate the certificate before leaving this page, then make a backup and clear old jobs.';
+      'Generate the worksheet PDF before leaving this page, then make a backup and clear old jobs.';
     var btn = doc.createElement('button');
     btn.type = 'button';
     btn.textContent = '\u2715';

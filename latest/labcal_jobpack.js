@@ -1,4 +1,4 @@
-(window.LabCalBuild = window.LabCalBuild || {})['labcal_jobpack.js'] = 'v1.647';  // file version — see labcal_build.js
+(window.LabCalBuild = window.LabCalBuild || {})['labcal_jobpack.js'] = 'v1.649';  // file version — see labcal_build.js
 /* ---------------------------------------------------------------------
    LabCal — job pack & certificate check (v1.550)
    ---------------------------------------------------------------------
@@ -207,7 +207,7 @@
       all.set(iv, 0); all.set(c, 12);
       var body = b64(all).replace(/(.{76})/g, '$1\r\n');
       return { name: SEALED_NAME, sealed: true,
-               data: SEAL_HEAD + '\r\nkey: ' + id + '\r\nThis file is read by LabCal (Check certificates, Combine packs). Changing it makes the pack untrusted.\r\n\r\n' + body + '\r\n' };
+               data: SEAL_HEAD + '\r\nkey: ' + id + '\r\nThis file is read by LabCal (Check worksheets, Combine packs). Changing it makes the pack untrusted.\r\n\r\n' + body + '\r\n' };
     });
   }
   // A plain labcal_manifest.json is only genuine from LabCal before v1.594.
@@ -285,7 +285,7 @@
   // ---- JOB PACK -----------------------------------------------------------
   function buildJobPack(jobRef, onProgress) {
     var C = global.LabCalCerts, J = global.LabCalJobsheet, V = global.LabCalVectorPdf;
-    if (!C || !C.supported()) return Promise.reject(new Error('Certificate storage is not available.'));
+    if (!C || !C.supported()) return Promise.reject(new Error('Worksheet storage is not available.'));
     var job = J && J.jobByRef ? J.jobByRef(jobRef) : null;
     var ref = (job && job.callNumber) || jobRef || '';
     var customer = (job && (job.customer || job.site)) || '';
@@ -294,7 +294,7 @@
 
     var voided = [];
     return voidedCertificatesFor(ref).then(function (v) { voided = v; return currentCertificatesFor(ref); }).then(function (certs) {
-      if (!certs.length && !voided.length) throw new Error('There are no certificates on file for job ' + (ref || '(no reference)') + ' yet.');
+      if (!certs.length && !voided.length) throw new Error('There are no worksheets on file for job ' + (ref || '(no reference)') + ' yet.');
       var summary = null;
       try {
         if (job && V && V.blobJobSummary && global.jspdf) summary = V.blobJobSummary(job, J.progressOf(job));
@@ -401,13 +401,13 @@
         entries.push({ name: folder + '/README.txt', data:
           'LabCal job pack - ' + ref + (customer ? ' - ' + customer : '') + '\r\n' +
           'Created ' + readmeDate() + '\r\n\r\n' +
-          (merged.blob ? part(ref, 'NoJob') + '_ALL_certificates.pdf  - job summary followed by every current certificate' +
-            (voided.length ? '; VOIDED certificates are in it too, crossed out in red with the reason (their numbers are held, never used again)' : '') + '\r\n' : '') +
+          (merged.blob ? part(ref, 'NoJob') + '_ALL_certificates.pdf  - job summary followed by every current worksheet' +
+            (voided.length ? '; VOIDED worksheets are in it too, crossed out in red with the reason (their numbers are held, never used again)' : '') + '\r\n' : '') +
           (jobsheet ? sheetName + '  - the jobsheet this job was loaded from (' + (jobsheet.fileName || '') + ')\r\n' : '') +
-          (certs.length ? 'certificates/  - each current certificate on its own\r\n' : '') +
-          (voided.length ? 'voided/  - ' + voided.length + ' VOIDED certificate' + (voided.length === 1 ? '' : 's') + ' - NOT valid, kept for the record (reasons in the checklist); never send to the customer\r\n' : '') +
+          (certs.length ? 'certificates/  - each current worksheet on its own\r\n' : '') +
+          (voided.length ? 'voided/  - ' + voided.length + ' VOIDED worksheet' + (voided.length === 1 ? '' : 's') + ' - NOT valid, kept for the record (reasons in the checklist); never send to the customer\r\n' : '') +
           sm.name + '  - LabCal\'s checklist: which file belongs to which unit, with a fingerprint of each' + (sm.sealed ? ' (sealed - read by LabCal)' : '') + '\r\n\r\n' +
-          'To check these files later: LabCal > Calibration > Check certificates, and pick this ZIP or the PDFs.\r\n' });
+          'To check these files later: LabCal > Calibration > Check worksheets, and pick this ZIP or the PDFs.\r\n' });
         return makeZip(entries).then(function (zip) {
           return { blob: zip, name: folder + '.zip', ids: certs.map(function (r) { return r.id; }),
                    count: certs.length, voided: voided.length, units: units, jobsheet: !!jobsheet };
@@ -427,7 +427,7 @@
   //   → { ref, total, warn: n, items: [{ level:'warn'|'info', title, units:[text] }] }
   function reviewJobPack(jobRef) {
     var C = global.LabCalCerts, J = global.LabCalJobsheet;
-    if (!C || !C.supported()) return Promise.reject(new Error('Certificate storage is not available.'));
+    if (!C || !C.supported()) return Promise.reject(new Error('Worksheet storage is not available.'));
     var job = J && J.jobByRef ? J.jobByRef(jobRef) : null;
     var ref = (job && job.callNumber) || jobRef || '';
     var voidedList = [];
@@ -461,7 +461,7 @@
         // corrected afterwards) — the pack must not carry the out-of-date one.
         var stale = J.needsReissue ? J.needsReissue(d) : !!(d.reissue || d.serialWas);
         if (stale) oldSerial.push(who(d) + (d.certRef ? ' — ' + d.certRef : '') +
-          (d.serialWas ? ' (certificate shows serial ' + d.serialWas + ')' : ' (changed on the worksheet after the certificate was made)'));
+          (d.serialWas ? ' (worksheet shows serial ' + d.serialWas + ')' : ' (changed on the worksheet after the worksheet PDF was made)'));
         if (rec && Number(rec.rev) > 1) revised.push(who(d) + ' — ' + (rec.certRef || '') + ' rev ' + rec.rev);
         if (isVerification(d.certRef)) verified.push(who(d));
       });
@@ -472,16 +472,16 @@
       function add(level, list, one, many) {
         if (list.length) items.push({ level: level, title: (list.length === 1 ? one : many.replace('#', list.length)), units: list });
       }
-      add('warn', notDone, '1 unit is not finished — no certificate in the pack', '# units are not finished — no certificate in the pack');
-      add('warn', noCert, '1 finished unit has no certificate on this iPad', '# finished units have no certificate on this iPad');
-      add('block', oldSerial, '1 certificate must be re-issued before the job pack is saved — open the unit and Generate PDF (revised certificate)',
-        '# certificates must be re-issued before the job pack is saved — open each unit and Generate PDF (revised certificate)');
-      add('warn', stray, '1 certificate on this job matches no unit on the list', '# certificates on this job match no unit on the list');
-      add('info', revised, '1 revised certificate (the latest one goes in the pack)', '# revised certificates (the latest ones go in the pack)');
+      add('warn', notDone, '1 unit is not finished — no worksheet in the pack', '# units are not finished — no worksheet in the pack');
+      add('warn', noCert, '1 finished unit has no worksheet on this iPad', '# finished units have no worksheet on this iPad');
+      add('block', oldSerial, '1 worksheet PDF must be re-issued before the job pack is saved — open the unit and Generate PDF (revised worksheet PDF)',
+        '# worksheet PDFs must be re-issued before the job pack is saved — open each unit and Generate PDF (revised worksheet PDF)');
+      add('warn', stray, '1 worksheet on this job matches no unit on the list', '# worksheets on this job match no unit on the list');
+      add('info', revised, '1 revised worksheet PDF (the latest one goes in the pack)', '# revised worksheet PDFs (the latest ones go in the pack)');
       add('info', verified, '1 verification', '# verifications');
       add('info', voidedList.map(function (r) {
         return [r.model || '', r.serial || 'no serial', r.certRef || r.filename || ''].filter(Boolean).join(' · ') + (r.voidReason ? ' — ' + r.voidReason : '');
-      }), '1 VOIDED certificate — goes in the pack marked VOIDED, and crossed out in red in the merged PDF', '# VOIDED certificates — go in the pack marked VOIDED, and crossed out in red in the merged PDF');
+      }), '1 VOIDED worksheet — goes in the pack marked VOIDED, and crossed out in red in the merged PDF', '# VOIDED worksheets — go in the pack marked VOIDED, and crossed out in red in the merged PDF');
       add('info', notReq, '1 unit marked not required', '# units marked not required');
       return {
         ref: ref, total: devices.length, certificates: certs.length, voided: voidedList.length,
@@ -552,7 +552,7 @@
   // files: FileList/array of File. Returns { results, jobs:[{ref, missing:[device]}] }
   function checkFiles(files) {
     var C = global.LabCalCerts, J = global.LabCalJobsheet;
-    if (!C || !C.supported()) return Promise.reject(new Error('Certificate storage is not available.'));
+    if (!C || !C.supported()) return Promise.reject(new Error('Worksheet storage is not available.'));
     var pdfs = [], manifests = [], manRaw = [], packs = [];
     var reads = Array.prototype.map.call(files, function (f) {
       return toBytes(f).then(function (bytes) {
@@ -715,7 +715,7 @@
         if (!c || !c.file) return;
         certs++;
         var bytes = pk.files[c.file];
-        if (!bytes) { plan.warnings.push(pk.label + ': the certificate file ' + c.file + ' is missing from the pack — ' + (u.serial || u.model) + ' left out from this pack.'); return; }
+        if (!bytes) { plan.warnings.push(pk.label + ': the worksheet file ' + c.file + ' is missing from the pack — ' + (u.serial || u.model) + ' left out from this pack.'); return; }
         var opt = { pack: pi, packLabel: pk.label, engineer: m.engineer || '', file: c.file, name: c.file.split('/').pop(), certRef: c.certRef || '', rev: c.rev || 1,
                     savedAt: c.savedAt || '', sheet: c.sheet || '', sha256: c.sha256 || '', bytes: bytes };
         checks.push(C.sha256Of(bytes).then(function (h) {
@@ -778,8 +778,8 @@
       });
       Object.keys(byRef).forEach(function (r) {
         var ids = Object.keys(byRef[r]);
-        if (ids.length > 1) plan.warnings.push('Certificate No. ' + byRef[r][ids[0]].ref + ' is used for ' + ids.length + ' different units: ' +
-          ids.map(function (i) { return byRef[r][i].who; }).join(', ') + '. Two units must not share a certificate number.');
+        if (ids.length > 1) plan.warnings.push('Worksheet No. ' + byRef[r][ids[0]].ref + ' is used for ' + ids.length + ' different units: ' +
+          ids.map(function (i) { return byRef[r][i].who; }).join(', ') + '. Two units must not share a worksheet number.');
       });
       plan.certificates = plan.units.filter(function (U) { return U.options.length; }).length;
       return plan;
@@ -802,7 +802,7 @@
       var o = U.options[pick[ui] !== undefined ? pick[ui] : 0] || U.options[0];
       chosen.push({ U: U, o: o, ui: ui });
     });
-    if (!chosen.length) return Promise.reject(new Error('None of these packs has a certificate in it.'));
+    if (!chosen.length) return Promise.reject(new Error('None of these packs has a worksheet in it.'));
 
     // one job summary for the whole job
     var job = { callNumber: ref, customer: customer, devices: plan.units.map(function (U, ui) {
@@ -868,12 +868,12 @@
         'LabCal job pack (COMBINED) - ' + ref + (customer ? ' - ' + customer : '') + '\r\n' +
         'Created ' + readmeDate() + '\r\n\r\n' +
         'Combined from ' + plan.packs.length + ' job packs:\r\n' +
-        plan.packs.map(function (p) { return '  ' + p.label + (p.engineer ? ' - ' + p.engineer : '') + ' - ' + p.certificates + ' certificate' + (p.certificates === 1 ? '' : 's'); }).join('\r\n') + '\r\n\r\n' +
-        P + '_ALL_certificates.pdf  - job summary followed by every current certificate\r\n' +
+        plan.packs.map(function (p) { return '  ' + p.label + (p.engineer ? ' - ' + p.engineer : '') + ' - ' + p.certificates + ' worksheet' + (p.certificates === 1 ? '' : 's'); }).join('\r\n') + '\r\n\r\n' +
+        P + '_ALL_certificates.pdf  - job summary followed by every current worksheet\r\n' +
         (plan.jobsheet ? sheetName + '  - the jobsheet this job was loaded from' + (plan.jobsheet.original ? ' (' + plan.jobsheet.original + ')' : '') + '\r\n' : '') +
-        'certificates/  - each current certificate on its own\r\n' +
+        'certificates/  - each current worksheet on its own\r\n' +
         sm.name + '  - LabCal\'s checklist: which file belongs to which unit and which pack it came from, with a fingerprint of each' + (sm.sealed ? ' (sealed - read by LabCal)' : '') + '\r\n\r\n' +
-        'To check these files later: LabCal > Calibration > Check certificates, and pick this ZIP or the PDFs.\r\n' });
+        'To check these files later: LabCal > Calibration > Check worksheets, and pick this ZIP or the PDFs.\r\n' });
       return makeZip(entries).then(function (zip) {
         return { blob: zip, name: folder + '.zip', count: chosen.length, units: units, manifest: manifest };
       });

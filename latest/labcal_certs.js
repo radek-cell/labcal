@@ -1,4 +1,4 @@
-(window.LabCalBuild = window.LabCalBuild || {})['labcal_certs.js'] = 'v1.647';  // file version — see labcal_build.js
+(window.LabCalBuild = window.LabCalBuild || {})['labcal_certs.js'] = 'v1.649';  // file version — see labcal_build.js
 /* ---------------------------------------------------------------------
    LabCal — the day's certificates
    ---------------------------------------------------------------------
@@ -41,7 +41,7 @@
 
   var dbPromise = null;
   function open() {
-    if (!supported()) return Promise.reject(new Error('This browser has no space to keep the day\'s certificates.'));
+    if (!supported()) return Promise.reject(new Error('This browser has no space to keep the day\'s worksheets.'));
     if (dbPromise) return dbPromise;
     dbPromise = new Promise(function (resolve, reject) {
       // iOS can leave an IndexedDB open request pending indefinitely — another
@@ -55,7 +55,7 @@
         // return early, so this time-out never fired and a storage that did
         // not answer hung every certificate operation for good.
         dbPromise = null;                      // let the next attempt try again
-        reject(new Error('Certificate storage did not respond.'));
+        reject(new Error('Worksheet storage did not respond.'));
       }, 2500);
       var done = function (fn) {
         return function (arg) {
@@ -67,7 +67,7 @@
 
       var req = global.indexedDB.open(DB_NAME, DB_VERSION);
       req.onblocked = function () {
-        reject(new Error('Certificate storage is locked by another tab of this site. Close the other tabs and try again.'));
+        reject(new Error('Worksheet storage is locked by another tab of this site. Close the other tabs and try again.'));
       };
       req.onupgradeneeded = function () {
         var db = req.result;
@@ -88,7 +88,7 @@
         if (dbPromise) dbPromise.__db = db;
         resolve(db);
       };
-      req.onerror = function () { reject(req.error || new Error('Could not open the certificate store.')); };
+      req.onerror = function () { reject(req.error || new Error('Could not open the worksheet store.')); };
     });
     return dbPromise;
   }
@@ -100,7 +100,7 @@
       try { return db.transaction(STORE, mode).objectStore(STORE); }
       catch (e) {
         if (!e || (e.name !== 'InvalidStateError' && !/clos/i.test(String(e.message)))) throw e;
-        console.warn('Certificate storage connection was closed — opening it again.');
+        console.warn('Worksheet storage connection was closed — opening it again.');
         dbPromise = null;
         return open().then(function (db2) { return db2.transaction(STORE, mode).objectStore(STORE); });
       }
@@ -118,8 +118,8 @@
     return new Promise(function (resolve, reject) {
       if (!t) { resolve(); return; }
       t.oncomplete = function () { resolve(); };
-      t.onerror = function () { reject(t.error || new Error('The certificate could not be saved.')); };
-      t.onabort = function () { reject(t.error || new Error('Saving the certificate was interrupted.')); };
+      t.onerror = function () { reject(t.error || new Error('The worksheet could not be saved.')); };
+      t.onabort = function () { reject(t.error || new Error('Saving the worksheet was interrupted.')); };
     });
   }
 
@@ -189,8 +189,8 @@
         // read it back: a missing record is a failure; a read that errors
         // after a confirmed commit is not (the write itself is safe)
         return get(id).then(function (back) {
-          if (!back) throw new Error('The certificate was written but is not in storage.');
-        }, function (e) { console.warn('Certificate stored, read-back check failed:', e); });
+          if (!back) throw new Error('The worksheet was written but is not in storage.');
+        }, function (e) { console.warn('Worksheet stored, read-back check failed:', e); });
       })
       .then(function () { return supersedeEarlier(rec, newId); })
       .then(function () {
@@ -207,7 +207,7 @@
         // hide it either: a certificate that was never filed will not appear
         // on its job, and silence made that look like a display bug.
         lastError = (e && e.message) ? e.message : String(e);
-        console.warn('Could not file this certificate in the day list:', e);
+        console.warn('Could not file this worksheet in the day list:', e);
         return null;
       });
   }
@@ -311,7 +311,7 @@
   function refile(id, patch) {
     return tx('readwrite').then(function (os) {
       return wrap(os.get(id)).then(function (rec) {
-        if (!rec) throw new Error('That certificate is no longer in storage.');
+        if (!rec) throw new Error('That worksheet is no longer in storage.');
         if (rec.origSerial === undefined) rec.origSerial = rec.serial || '';
         if (rec.origJobRef === undefined) rec.origJobRef = rec.jobRef || '';
         if (patch.serial !== undefined) rec.serial = patch.serial;
@@ -370,7 +370,7 @@
   function untrash(id) {
     return all().then(function (list) {
       var rec = list.filter(function (r) { return r.id === id; })[0];
-      if (!rec) throw new Error('That certificate is no longer in the bin.');
+      if (!rec) throw new Error('That worksheet is no longer in the bin.');
       if (!rec.deletedAt) return rec;
       var newer = list.some(function (r) {
         return r.id !== rec.id && !isDeleted(r) && String(r.savedAt || '') > String(rec.savedAt || '') &&
@@ -391,8 +391,8 @@
             return r.id !== rec.id && !isDeleted(r) && normRef(r.certRef) === k && !sameUnit(r, rec) &&
               !(rec.unitUid && r.unitUid && rec.unitUid === r.unitUid);
           })[0];
-          if (clash) notify('certno', 'red', 'Restored certificate ' + rec.certRef + ' has the SAME number as a newer certificate for another unit: ' +
-            clashText(clash) + '.\nThe number was given again after the certificate was deleted. Generate this unit\'s certificate again to give it a new number.');
+          if (clash) notify('certno', 'red', 'Restored worksheet ' + rec.certRef + ' has the SAME number as a newer worksheet for another unit: ' +
+            clashText(clash) + '.\nThe number was given again after the worksheet PDF was deleted. Generate this unit\'s worksheet PDF again to give it a new number.');
           return rec;
         });
       });
@@ -480,14 +480,14 @@
   function voidCert(id, opts) {
     opts = opts || {};
     var reason = String(opts.reason || '').trim();
-    if (!reason) return Promise.reject(new Error('A reason is needed to void a certificate.'));
+    if (!reason) return Promise.reject(new Error('A reason is needed to void a worksheet.'));
     var rec = null;
     return tx('readwrite').then(function (os) {
       var committed = txDone(os);
       return wrap(os.get(id)).then(function (r) {
-        if (!r) throw new Error('That certificate is no longer stored on this iPad.');
-        if (isDeleted(r)) throw new Error('That certificate is in the bin — restore it first.');
-        if (isVoided(r)) throw new Error('That certificate is already voided.');
+        if (!r) throw new Error('That worksheet is no longer stored on this iPad.');
+        if (isDeleted(r)) throw new Error('That worksheet is in the bin — restore it first.');
+        if (isVoided(r)) throw new Error('That worksheet is already voided.');
         r.voidedAt = new Date().toISOString();
         r.voidReason = reason;
         r.voidedBy = String(opts.by || '').trim();
@@ -670,7 +670,7 @@
     return new Promise(function (resolve, reject) {
       var fr = new global.FileReader();
       fr.onload = function () { resolve(fr.result); };
-      fr.onerror = function () { reject(fr.error || new Error('Could not read the stored certificate.')); };
+      fr.onerror = function () { reject(fr.error || new Error('Could not read the stored worksheet.')); };
       fr.readAsArrayBuffer(blob);
     });
   }
@@ -725,12 +725,12 @@
     var no = rec.certRef || rec.filename || '';
     var when = voidWhen(rec.voidedAt);
     return {
-      head: 'VOIDED - NOT A VALID CERTIFICATE',
+      head: 'VOIDED - NOT A VALID WORKSHEET',
       lines: [
         'Reason: ' + (rec.voidReason || 'not given'),
         'Voided' + (when ? ' ' + when : '') + (rec.voidedBy ? ' by ' + rec.voidedBy : ''),
-        'Certificate number ' + no + ' is held for this voided certificate and will never be used again.' +
-          (rec.serial ? ' Unit ' + (rec.model ? rec.model + ' ' : '') + rec.serial + ' gets a new certificate number when it is calibrated again.' : '')
+        'Worksheet number ' + no + ' is held for this voided worksheet and will never be used again.' +
+          (rec.serial ? ' Unit ' + (rec.model ? rec.model + ' ' : '') + rec.serial + ' gets a new worksheet number when it is calibrated again.' : '')
       ]
     };
   }
@@ -770,7 +770,7 @@
     var list = cur.map(function (r) { return { rec: r, v: false }; })
       .concat(vd.map(function (r) { return { rec: r, v: true }; }))
       .sort(function (a, b) { return byCertNumber(a.rec, b.rec); });
-    if (!list.length) return Promise.reject(new Error('There are no certificates to merge.'));
+    if (!list.length) return Promise.reject(new Error('There are no worksheets to merge.'));
     return loadPdfLib().then(function (PDFLib) {
       return PDFLib.PDFDocument.create().then(function (out) {
         dayOnlyDates(out);   // v1.594: date only in the merged PDF's properties
@@ -826,7 +826,7 @@
       }
       // a merged job reads in certificate-number order
       list = list.slice().sort(byCertNumber);
-      if (!list.length) throw new Error('There are no certificates to merge for that job.');
+      if (!list.length) throw new Error('There are no worksheets to merge for that job.');
       var mergedIds = [];   // only those actually in the file (v1.542)
       return PDFLib.PDFDocument.create().then(function (out) {
         dayOnlyDates(out);   // v1.594: date only in the merged PDF's properties
@@ -893,7 +893,7 @@
     }).catch(function (e) {
       // Failing here only means the certificate still shows as unsaved — the
       // safe direction. Say so in the console, do not interrupt the engineer.
-      console.warn('Could not mark certificate as saved out:', e);
+      console.warn('Could not mark worksheet as saved out:', e);
       return 0;
     });
   }
@@ -951,12 +951,12 @@
       var timer = setTimeout(function () {
         if (settled) return;
         regPromise = null;   // v1.609: settled is set by the wrapped reject
-        reject(new Error('Certificate register did not respond.'));
+        reject(new Error('Worksheet register did not respond.'));
       }, 2500);
       var done = function (fn) { return function (a) { if (settled) return; settled = true; clearTimeout(timer); fn(a); }; };
       resolve = done(resolve); reject = done(reject);
       var req = global.indexedDB.open(REG_DB, 1);
-      req.onblocked = function () { reject(new Error('Certificate register is locked by another tab.')); };
+      req.onblocked = function () { reject(new Error('Worksheet register is locked by another tab.')); };
       req.onupgradeneeded = function () {
         var db = req.result;
         if (!db.objectStoreNames.contains(REG_STORE)) {
@@ -973,7 +973,7 @@
         if (regPromise) regPromise.__db = db;
         resolve(db);
       };
-      req.onerror = function () { reject(req.error || new Error('Could not open the certificate register.')); };
+      req.onerror = function () { reject(req.error || new Error('Could not open the worksheet register.')); };
     });
     return regPromise;
   }
@@ -1033,7 +1033,7 @@
         return wrap(os.put(regEntry(rec, old || {})));
       });
     }).then(function () { return true; }).catch(function (e) {
-      console.warn('Could not add certificate ' + (rec.certRef || rec.filename || '') + ' to the register:', e);
+      console.warn('Could not add worksheet ' + (rec.certRef || rec.filename || '') + ' to the register:', e);
       return false;
     });
   }
@@ -1052,7 +1052,7 @@
         });
       }));
     }).then(function (n) { return n.reduce(function (a, b) { return a + b; }, 0); })
-      .catch(function (e) { console.warn('Could not add lines to the certificate register:', e); return 0; });
+      .catch(function (e) { console.warn('Could not add lines to the worksheet register:', e); return 0; });
   }
   function registerAll() {
     return regTx('readonly').then(function (os) { return wrap(os.getAll()); });
@@ -1071,7 +1071,7 @@
     }).then(function (n) {
       try { if (ls) ls.setItem(REG_SEEDED, new Date().toISOString()); } catch (e) {}
       return n;
-    }).catch(function (e) { seeding = null; console.warn('Certificate register: could not copy existing certificates in:', e); return 0; });
+    }).catch(function (e) { seeding = null; console.warn('Worksheet register: could not copy existing worksheet PDFs in:', e); return 0; });
     return seeding;
   }
   function regByIndex(index, value) {
@@ -1139,7 +1139,7 @@
           .map(function (e) { e.fromRegister = true; return e; })
           .sort(function (a, b) { return String(a.savedAt) < String(b.savedAt) ? -1 : 1; }));
       }, function (e) {
-        console.warn('Certificate register not read for the number check:', e);
+        console.warn('Worksheet register not read for the number check:', e);
         return hits;
       });
     });
@@ -1157,7 +1157,7 @@
     return [c.serial ? 'serial ' + c.serial : 'no serial', c.model, c.site, c.jobRef ? 'job ' + c.jobRef : '', c.day,
             c.deletedAt ? 'DELETED \u2014 in the bin' : '',
             c.voidedAt ? 'VOIDED' + (c.voidReason ? ' (' + c.voidReason + ')' : '') : '',
-            c.fromRegister ? 'from the certificate register (PDF no longer on this iPad)' : '']
+            c.fromRegister ? 'from the worksheet register (PDF no longer on this iPad)' : '']
       .filter(Boolean).join(' \u00b7 ');
   }
   function notify(id, tone, text) {
@@ -1166,7 +1166,7 @@
   }
   function certNoNotChecked(certRef, why) {
     notify('certno', 'amber',
-      'Certificate No. ' + String(certRef).trim() + ' was NOT checked against earlier certificates (' + why + ').\n' +
+      'Worksheet No. ' + String(certRef).trim() + ' was NOT checked against earlier worksheets (' + why + ').\n' +
       'Make sure this number has not been used for another unit.');
   }
   function confirmCertRefFree(certRef, unit) {
@@ -1184,24 +1184,24 @@
         if (clashes.length) {
           var c0 = clashes[clashes.length - 1];
           notify('certno', 'red',
-            'Certificate No. ' + ref + ' has ALSO been used for a DIFFERENT unit:\n' + clashText(c0) +
+            'Worksheet No. ' + ref + ' has ALSO been used for a DIFFERENT unit:\n' + clashText(c0) +
             (clashes.length > 1 ? ' (+' + (clashes.length - 1) + ' more)' : '') +
-            '\nThe check finished late, so the certificate was already made. Two units must not share a certificate number \u2014 correct the number and generate again.');
+            '\nThe check finished late, so the worksheet PDF was already made. Two units must not share a worksheet number \u2014 correct the number and generate again.');
         } else {
-          console.warn('Certificate number check finished late (' + ref + '): no clash.');
+          console.warn('Worksheet number check finished late (' + ref + '): no clash.');
         }
         return true;
       }
       if (!clashes.length) return true;
       var c = clashes[clashes.length - 1];
       return global.confirm(
-        'Certificate No. ' + ref + ' has already been used for a DIFFERENT unit:\n\n' +
+        'Worksheet No. ' + ref + ' has already been used for a DIFFERENT unit:\n\n' +
         clashText(c) + (clashes.length > 1 ? '\n(+' + (clashes.length - 1) + ' more)' : '') +
-        '\n\nTwo units must not share a certificate number. Tap Cancel to change the number, or OK to generate anyway.');
+        '\n\nTwo units must not share a worksheet number. Tap Cancel to change the number, or OK to generate anyway.');
     }).catch(function (e) {
       settled = true;
-      console.warn('Certificate number check failed:', e);
-      if (normRef(certRef)) certNoNotChecked(certRef, 'certificate storage did not answer');
+      console.warn('Worksheet number check failed:', e);
+      if (normRef(certRef)) certNoNotChecked(certRef, 'worksheet storage did not answer');
       return true;
     });
     var timeout = new Promise(function (resolve) {
@@ -1210,11 +1210,11 @@
     return Promise.race([check, timeout]).then(function (r) {
       if (r === 'timeout') {
         timedOut = true;
-        console.warn('Certificate number check still waiting after 2.5 s (' + ref + ') \u2014 carrying on, finishing it in the background.');
+        console.warn('Worksheet number check still waiting after 2.5 s (' + ref + ') \u2014 carrying on, finishing it in the background.');
         setTimeout(function () {
           if (settled) return;
           settled = true;
-          certNoNotChecked(certRef, 'certificate storage did not answer');
+          certNoNotChecked(certRef, 'worksheet storage did not answer');
         }, (global.LabCalCerts && global.LabCalCerts.lateGiveUpMs) || LATE_GIVE_UP_MS);
         return true;
       }
@@ -1260,7 +1260,7 @@
     isVoided: isVoided,               // v1.643
     voidCert: voidCert,
     liveOnly: liveOnly,
-    VOID_REASONS: ['Wrong unit', 'Wrong serial number', 'Calibration not done', 'Duplicate certificate'],
+    VOID_REASONS: ['Wrong unit', 'Wrong serial number', 'Calibration not done', 'Duplicate worksheet'],
     trash: trash,
     untrash: untrash,
     untrashWith: untrashWith,

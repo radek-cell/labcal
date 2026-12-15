@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta name="labcal-build" content="v1.647">
+<meta name="labcal-build" content="v1.649">
 <script src="labcal_build.js"></script>
 <script src="labcal_errlog.js"></script>
 <script src="labcal_shell.js"></script>  <!-- v1.619: side menu -->
@@ -293,7 +293,7 @@ function refreshOffsetWarning(){
     banner.classList.remove('soon');
     banner.style.display='block';
     banner.textContent = lastOffsetRaw && Object.keys(PROBES).length
-      ? `⚠ Fluke & Comark probe offsets expired ${monthYearDisplay(lastOffsetRaw.validUntil)}. The reference thermometer needs recalibrating — load a current file on the LabCal home page before generating a certificate.`
+      ? `⚠ Fluke & Comark probe offsets expired ${monthYearDisplay(lastOffsetRaw.validUntil)}. The reference thermometer needs recalibrating — load a current file on the LabCal home page before generating a worksheet PDF.`
       : '⚠ No Fluke & Comark probe offsets available. Load them once on the LabCal home page (they are then remembered for every worksheet), or use "Load offsets" here.';
     if(genBtn) genBtn.disabled=true;
     if(excelBtn) excelBtn.disabled=true;
@@ -663,7 +663,7 @@ function refreshDrtStatus(){
   }
   const expired = lastOffsetRaw.validUntil < currentYearMonth();
   const due=monthYearDisplay(lastOffsetRaw.validUntil);
-  el.textContent = expired ? `⚠ EXPIRED ${due} — cannot generate certificate` : `✓ Valid to ${due}`;
+  el.textContent = expired ? `⚠ EXPIRED ${due} — cannot generate worksheet PDF` : `✓ Valid to ${due}`;
   el.className = 'validityBadge ' + (expired ? 'expired' : 'ok');
   if(sel) sel.classList.toggle('invalid', !!expired);
 }
@@ -1460,7 +1460,7 @@ function runPreGenerationChecks(){
   }
   const alStatusEl=document.getElementById('alStatus');
   if(alStatusEl && alStatusEl.classList.contains('bad')){
-    alert(`As Left: adjustment required — one or more differences are still greater than ${toleranceText()}. Please adjust the unit and re-enter the As Left readings until they are within tolerance before generating the certificate.`);
+    alert(`As Left: adjustment required — one or more differences are still greater than ${toleranceText()}. Please adjust the unit and re-enter the As Left readings until they are within tolerance before generating the worksheet PDF.`);
     return false;
   }
   if(!checkAllAirProbeGroups()){
@@ -1485,7 +1485,7 @@ function runPreGenerationChecks(){
   }
   if(!offsetsAreCurrent()){
     refreshOffsetWarning();
-    alert('Probe offsets are missing or expired. Click "Load offsets" and select a current offsets file before generating a certificate.');
+    alert('Probe offsets are missing or expired. Click "Load offsets" and select a current offsets file before generating a worksheet PDF.');
     return false;
   }
   refreshRoomThermStatus();
@@ -1526,7 +1526,7 @@ function pdfQualityLabel(){
     if(!window.jspdf) missing.push('jsPDF');
     if(!window.LabCalDancingFont) missing.push('labcal_font_dancing.js');
     if(missing.length) return ` · ⚠ Text selected but ${missing.join(', ')} did not load — using the image version`;
-    return ' · text certificate (~18 KB, selectable)';
+    return ' · text PDF (~18 KB, selectable)';
   }
   const p=LabCalPdf.current();
   return ` · quality: ${p.name} (${p.scale}×, q${p.quality})`;
@@ -1653,15 +1653,15 @@ function fileCertificateForToday(blob, filename){
   // on this iPad before the unit is ticked off and the share bar appears.
   // The old 2.5 s cut-off let the page move on while the write was still
   // queued; leaving the page then lost it ("not on file" on the job list).
-  if(hint) hint.textContent = 'Storing the certificate on this iPad…';
+  if(hint) hint.textContent = 'Storing the worksheet PDF on this iPad…';
   const filing = LabCalCerts.fileAndConfirm
     ? LabCalCerts.fileAndConfirm(blob, meta, {
-        onSlow: s => { if(hint) hint.textContent = `Storing the certificate on this iPad… ${s} s — keep this page open.`; }
+        onSlow: s => { if(hint) hint.textContent = `Storing the worksheet PDF on this iPad… ${s} s — keep this page open.`; }
       })
     : LabCalCerts.add(blob, meta).then(id=>({ ok:!!id, id, error: LabCalCerts.lastError() || '' }));
   const failed = why => {
     warn('it could NOT be stored on this iPad (' + why + '). After saving it, use Find… → Add PDF from Files on the unit.');
-    alert('The certificate PDF was produced, but it could NOT be stored on this iPad, so the job list will show it as "not on file".\n\nReason: ' + why +
+    alert('The worksheet PDF was produced, but it could NOT be stored on this iPad, so the job list will show it as "not on file".\n\nReason: ' + why +
           '\n\n1. Save the PDF now with Save / Share.\n2. On the calibration page tap Find… on this unit and choose "Add PDF from Files".');
     return null;
   };
@@ -1671,10 +1671,10 @@ function fileCertificateForToday(blob, filename){
     new Promise(res => setTimeout(() => res(null), 30000))
   ]).then(x => {
     if(x){
-      if(x.r && x.r.ok){ if(hint) hint.textContent = 'Certificate stored on this iPad ✓'; return x.r.id; }
+      if(x.r && x.r.ok){ if(hint) hint.textContent = 'Worksheet PDF stored on this iPad ✓'; return x.r.id; }
       return failed((x.r && x.r.error) || 'unknown storage error');
     }
-    if(confirm('The certificate is still not confirmed as stored on this iPad.\n\nOK = keep waiting (recommended)\nCancel = carry on without it being stored')) return waitFor();
+    if(confirm('The worksheet PDF is still not confirmed as stored on this iPad.\n\nOK = keep waiting (recommended)\nCancel = carry on without it being stored')) return waitFor();
     return failed('storage did not finish within the time waited');
   });
   return waitFor();
@@ -1743,7 +1743,7 @@ function showRestoredBanner(rec){
   // v1.631: moved here from another form with More… › Change worksheet
   const cf=rec.meta && rec.meta.carriedFrom, CF={smd:'SMD',nsmd:'NSMD',ibb:'IBB',snmd:'SNMD',ws19_24:'19/24'};
   if(cf){ el.textContent=`Moved ${rec.serial||''} from the ${CF[cf]||cf} form (${when}) — `+(rec.meta.carriedAll?'probes, times and readings carried across.':'unit details only (other thermometer): choose the probes and take the readings here.')+' Check every value before generating.'; el.style.color='#7a4c06'; return; }
-  el.textContent=`Reopened ${rec.serial||''} — readings restored from ${when}. Generating again produces an amended certificate; the earlier one is kept and marked superseded.`.trim();
+  el.textContent=`Reopened ${rec.serial||''} — readings restored from ${when}. Generating again produces an amended worksheet PDF; the earlier one is kept and marked superseded.`.trim();
   el.style.color='#7a4c06';
 }
 // ---------------------------------------------------------------------
@@ -1807,7 +1807,7 @@ async function generateVectorPDF(){
     return true;
   }catch(err){
     console.error('Vector PDF failed, falling back to the image version:', err);
-    alert('The text-based certificate could not be produced, so the standard one was used instead.\n\n'+(err&&err.message?err.message:err));
+    alert('The text-based worksheet PDF could not be produced, so the standard one was used instead.\n\n'+(err&&err.message?err.message:err));
     return false;
   }finally{
     btn.disabled=false; btn.textContent=originalLabel;

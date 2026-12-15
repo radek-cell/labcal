@@ -1,4 +1,4 @@
-(window.LabCalBuild = window.LabCalBuild || {})['labcal_timing.js'] = 'v1.647';  // file version — see labcal_build.js
+(window.LabCalBuild = window.LabCalBuild || {})['labcal_timing.js'] = 'v1.649';  // file version — see labcal_build.js
 /* ==========================================================================
    LabCal — stabilisation & cycle-time checks (v1.551; messages with times v1.555)
    --------------------------------------------------------------------------
@@ -653,7 +653,7 @@
       items.forEach(function (it) {
         var isProbes = it.base === 'probes';
         var label = Q.LABELS[it.base] || it.base, t = isProbes ? (Q.probesText ? Q.probesText(it.probes) : '') : it.h + ':' + it.m;
-        if (certified) { Q.report(job, serial, it, false, label + ' ' + t + ' not entered — this unit already has its certificate.'); said.push(label + ' ' + t + ': not entered (certificate already made)'); return; }
+        if (certified) { Q.report(job, serial, it, false, label + ' ' + t + ' not entered — this unit already has its worksheet PDF.'); said.push(label + ' ' + t + ': not entered (worksheet PDF already made)'); return; }
         if (it.day !== today) { Q.report(job, serial, it, false, label + ' ' + t + ' was sent on ' + it.day + ' — not entered on another day.'); said.push(label + ' ' + t + ': not entered (sent on another day)'); return; }
         if (isProbes) { takeProbes(Q, job, serial, it, t, probesEntered, said); return; }   // v1.626
         var h = $(it.base + '_h'), m = $(it.base + '_m');

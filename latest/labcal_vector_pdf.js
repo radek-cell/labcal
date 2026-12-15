@@ -1,4 +1,4 @@
-(window.LabCalBuild = window.LabCalBuild || {})['labcal_vector_pdf.js'] = 'v1.647';  // file version — see labcal_build.js
+(window.LabCalBuild = window.LabCalBuild || {})['labcal_vector_pdf.js'] = 'v1.649';  // file version — see labcal_build.js
 /* ---------------------------------------------------------------------
    LabCal — vector (text) certificate generator
    ---------------------------------------------------------------------
@@ -2341,7 +2341,7 @@
 
     var SHEETS = (global.LabCalJobsheet && global.LabCalJobsheet.SHEETS) || {};
     var COLS = [8, 28, 32, 38, 24, 28, 28];
-    var HEADS = ['#', 'Model', 'Serial number', 'Location', 'Worksheet', 'Status', 'Certificate'];
+    var HEADS = ['#', 'Model', 'Serial number', 'Location', 'Worksheet', 'Status', 'Worksheet No'];
     var ROW_H = 5.4;
 
     function pageHead(first) {
@@ -2441,7 +2441,7 @@
 
     y += 4;
     e.t('Not required units are shown for completeness and were not calibrated. '
-      + 'Certificates are issued separately per unit.', MX, y, 6.6, 'normal', NOTE);
+      + 'Worksheets are issued separately per unit.', MX, y, 6.6, 'normal', NOTE);
 
     // v1.618 (Radek): the same units as plain text on their own page(s),
     // one line per unit, so the list can be selected and copied.
@@ -2451,7 +2451,7 @@
       doc.addPage();
       var ty = MT;
       e.t(first ? 'Unit list (text)' : 'Unit list (text, continued)', MX, ty + 5, 14, 'bold');
-      e.t('No. Model | Serial number | Certificate | Location', MX, ty + 10, 7.4, 'normal', NOTE);
+      e.t('No. Model | Serial number | Worksheet No | Location', MX, ty + 10, 7.4, 'normal', NOTE);
       return ty + 17;
     }
     var ty = textHead(true);

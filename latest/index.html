@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="labcal-build" content="v1.647">
+<meta name="labcal-build" content="v1.649">
 <script src="labcal_build.js"></script>
 <script src="labcal_errlog.js"></script>
 <script src="labcal_shell.js"></script>  <!-- v1.619: side menu -->
@@ -555,7 +555,7 @@ footer{
       <button type="button" data-go="grpOffsets"><svg class="lcs-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/></svg>Reference offsets</button>
       <button type="button" data-go="grpEngineer"><svg class="lcs-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Engineer &amp; PIN</button>
       <button type="button" data-go="grpOffline"><svg class="lcs-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.4 8.3 8 9 4.6-.7 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Offline copy</button>
-      <button type="button" data-go="grpBackup"><svg class="lcs-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>Backup &amp; certificates</button>
+      <button type="button" data-go="grpBackup"><svg class="lcs-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>Backup &amp; worksheet PDFs</button>
       <button type="button" data-go="grpWsMenu"><svg class="lcs-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Worksheet menu</button>
     </nav>
     <div class="drawergroup" id="grpOffsets">
@@ -581,7 +581,7 @@ footer{
     </div>
     </div>
     <div class="drawergroup" id="grpBackup">
-      <div class="section-label">Backup &amp; certificates</div>
+      <div class="section-label">Backup &amp; worksheet PDFs</div>
       <div class="backup" id="backupPanel"></div>
       <div class="pdfq" id="pdfQualityPanel"></div>
     </div>
@@ -602,7 +602,7 @@ footer{
 
   <footer>
     <span>LabCal Calibration Suite · offline worksheet toolkit</span>
-    <span id="footYear">v1.647</span>
+    <span id="footYear">v1.649</span>
   </footer>
 
 </div>
@@ -804,7 +804,7 @@ function renderDate(){
   const d = new Date();
   const opts = {day:'2-digit', month:'short', year:'numeric'};
   document.getElementById('todayDate').textContent = d.toLocaleDateString('en-GB', opts).toUpperCase();
-  document.getElementById('footYear').textContent = 'v1.647 · ' + d.getFullYear();
+  document.getElementById('footYear').textContent = 'v1.649 · ' + d.getFullYear();
 }
 
 // ---- Fullscreen toggle (Android/desktop browsers; on iOS, use
@@ -938,7 +938,7 @@ function renderVaultWarning(infos){
   if(expired.length){
     cls = 'show critical';
     html = `<b>⚠ ${expired.map(i=>i.meta.name).join(' and ')} certificate expired</b>`
-      + expired.map(i=>`${i.meta.name}: ran out at the end of ${i.validLabel} (${Math.abs(i.daysLeft)} days ago). No certificate can be generated from ${i.meta.used}.`).join('<br>');
+      + expired.map(i=>`${i.meta.name}: ran out at the end of ${i.validLabel} (${Math.abs(i.daysLeft)} days ago). No worksheet PDF can be generated from ${i.meta.used}.`).join('<br>');
   }else if(critical.length){
     cls = 'show critical';
     html = `<b>⚠ Reference thermometer recalibration due</b>`
@@ -1351,7 +1351,7 @@ function renderBackupPanel(){
         <button class="sbtn ghost" type="button" id="restoreBtn">Restore…</button>
       </div>
     </div>
-    <p class="why">Saves your offsets, learned routing, jobsheet progress and part-finished worksheets — the things that exist nowhere but this browser. A few tens of KB. Send it to Files or iCloud so it lives off the iPad. Restoring merges; it never deletes anything already here.<br><br><b>Certificates are not in here.</b> They are documents in their own right — save them from the calibration page, where each job merges into one PDF.</p>
+    <p class="why">Saves your offsets, learned routing, jobsheet progress and part-finished worksheets — the things that exist nowhere but this browser. A few tens of KB. Send it to Files or iCloud so it lives off the iPad. Restoring merges; it never deletes anything already here.<br><br><b>Worksheet PDFs are not in here.</b> They are documents in their own right — save them from the calibration page, where each job merges into one PDF.</p>
     ${lastRestoreReport ? `<div class="restore-report">${lastRestoreReport}</div>` : ''}
     <div id="errLogBox" class="errlog-box"></div>`);
   renderErrLog();
@@ -1374,7 +1374,7 @@ function renderBackupPanel(){
       }
       if(window.LabCalSave) await LabCalSave.deliver(blob, name);
       LabCalBackup.markBackedUp();
-      lastRestoreReport = `Backup ready — <b>${fmtBytes(blob.size)}</b>, covering ${pack.certificates.length} certificate record${pack.certificates.length===1?'':'s'}. Save it somewhere off this iPad.`;
+      lastRestoreReport = `Backup ready — <b>${fmtBytes(blob.size)}</b>, covering ${pack.certificates.length} worksheet PDF record${pack.certificates.length===1?'':'s'}. Save it somewhere off this iPad.`;
       renderBackupPanel();
       if(typeof renderSettingsHint === 'function') renderSettingsHint();
 
@@ -1469,9 +1469,9 @@ function renderHomeHint(){
     const share = '<svg class="hh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
     html = `
       <h4>Put LabCal on the Home Screen</h4>
-      <p>You are using LabCal in a browser tab. iPadOS can wipe everything stored here — offsets, jobs, part-finished worksheets, unsaved certificates — after about a week away from the site, or when browsing data is cleared. Opened from its own Home Screen icon, LabCal keeps its data and runs full-screen.</p>
+      <p>You are using LabCal in a browser tab. iPadOS can wipe everything stored here — offsets, jobs, part-finished worksheets, unsaved worksheet PDFs — after about a week away from the site, or when browsing data is cleared. Opened from its own Home Screen icon, LabCal keeps its data and runs full-screen.</p>
       <ol>
-        <li>Save out any certificates marked <b>not saved yet</b> (Calibration page) — certificate PDFs are not carried by the backup.</li>
+        <li>Save out any worksheet PDFs marked <b>not saved yet</b> (Calibration page) — worksheet PDFs are not carried by the backup.</li>
         <li>Tap <b>Back up now</b> below and save the file to Files / iCloud.</li>
         <li>Tap the Share button ${share} in the address bar, then <b>Add to Home Screen</b> → <b>Add</b>.</li>
         <li>Open LabCal from the new icon and tap <b>Restore backup…</b> — it will offer this straight away.</li>
@@ -1520,7 +1520,7 @@ async function renderStorageHealth(){
   parts.push(pct >= 70
     ? `<span style="color:#c0392b;font-weight:600">${localTxt} — nearly full. Back up, then clear old jobs.</span>`
     : localTxt);
-  if(st.usage != null) parts.push(`Everything incl. certificates &amp; offline files: ${fmtBytes(st.usage)}`);
+  if(st.usage != null) parts.push(`Everything incl. worksheet PDFs &amp; offline files: ${fmtBytes(st.usage)}`);
   setHtml(el, parts.join('<br>'));
 }
 
@@ -1549,8 +1549,8 @@ if(restoreFileEl){
       ...(info.binJobs ? [`Jobs in the bin: ${info.binJobs}`] : []),
       `Part-finished worksheets: ${info.units}`,
       ...(info.errlog ? [`Error log entries: ${info.errlog} (for reading only — not restored)`] : []),
-      `Certificates: ${info.certificates}${info.certificatesWithPdf?` (${info.certificatesWithPdf} with the PDF)`:' (details only)'}${info.certificatesInBin?` · ${info.certificatesInBin} in the bin`:''}`,
-      `Certificate register: ${info.register||0} line${info.register===1?'':'s'}`,
+      `Worksheet PDFs: ${info.certificates}${info.certificatesWithPdf?` (${info.certificatesWithPdf} with the PDF)`:' (details only)'}${info.certificatesInBin?` · ${info.certificatesInBin} in the bin`:''}`,
+      `Worksheet register: ${info.register||0} line${info.register===1?'':'s'}`,
       '',
       'Restoring MERGES into what is already on this device. Nothing here is deleted.',
       '',
@@ -1559,8 +1559,8 @@ if(restoreFileEl){
     if(!confirm(lines.join('\n'))) return;
     try{
       const rep = await LabCalBackup.restore(pack);
-      settingsLog(`backup restored — offsets ${rep.offsets}, jobs ${rep.jobs||0}, worksheets ${rep.units}, certificates ${rep.certificates}`);
-      lastRestoreReport = `Restored — offsets <b>${rep.offsets}</b>, routes <b>${rep.routes}</b>, progress <b>${rep.progress}</b>, jobs <b>${rep.jobs||0}</b>${rep.binJobs?`, jobs in the bin <b>${rep.binJobs}</b>`:''}, worksheets <b>${rep.units}</b>, certificates <b>${rep.certificates}</b>${rep.register?`, certificate register lines <b>${rep.register}</b>`:''}${rep.icebath?`, ice bath checks <b>${rep.icebath}</b>`:''}. Skipped <b>${rep.skipped}</b> already present or newer here.`;
+      settingsLog(`backup restored — offsets ${rep.offsets}, jobs ${rep.jobs||0}, worksheets ${rep.units}, worksheet PDFs ${rep.certificates}`);
+      lastRestoreReport = `Restored — offsets <b>${rep.offsets}</b>, routes <b>${rep.routes}</b>, progress <b>${rep.progress}</b>, jobs <b>${rep.jobs||0}</b>${rep.binJobs?`, jobs in the bin <b>${rep.binJobs}</b>`:''}, worksheets <b>${rep.units}</b>, worksheet PDFs <b>${rep.certificates}</b>${rep.register?`, worksheet register lines <b>${rep.register}</b>`:''}${rep.icebath?`, ice bath checks <b>${rep.icebath}</b>`:''}. Skipped <b>${rep.skipped}</b> already present or newer here.`;
       renderVault();
       renderBackupPanel();
       // v1.546: a restore started from the Home Screen help card reports
@@ -1613,11 +1613,11 @@ function renderPdfQuality(){
     return `<option value="${p.id}"${p.id===cur.id?' selected':''}>${p.name}</option>`;
   }).join('');
   const note = isText
-    ? 'Real text: small files, selectable, searchable and sharp at any zoom. Used by <b>every certificate</b> — Barkey, Standard Medical, Non-Standard Medical, IBB, Standard Non-Medical, 19/24 Range and Monitoring (Cloud Temp).'
-    : `${cur.note} Each certificate's actual size is shown in the day panel on the calibration page.`;
+    ? 'Real text: small files, selectable, searchable and sharp at any zoom. Used by <b>every worksheet PDF</b> — Barkey, Standard Medical, Non-Standard Medical, IBB, Standard Non-Medical, 19/24 Range and Monitoring (Cloud Temp).'
+    : `${cur.note} Each worksheet PDF's actual size is shown in the day panel on the calibration page.`;
   setHtml(el, `
     <div>
-      <h4>Certificate PDF</h4>
+      <h4>Worksheet PDF</h4>
       <div class="note">${note}</div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
@@ -1630,14 +1630,14 @@ function renderPdfQuality(){
   const styleSel = document.getElementById('pdfStyleSel');
   if(styleSel) styleSel.addEventListener('change', ()=>{
     LabCalPdf.setStyle(styleSel.value);
-    settingsLog('certificate PDF style set to ' + (styleSel.value === 'text' ? 'Text' : 'Image'));
+    settingsLog('worksheet PDF style set to ' + (styleSel.value === 'text' ? 'Text' : 'Image'));
     renderPdfQuality();
     if(typeof renderSettingsHint === 'function') renderSettingsHint();
   });
   const qSel = document.getElementById('pdfQualitySel');
   if(qSel) qSel.addEventListener('change', ()=>{
     LabCalPdf.setPreset(qSel.value);
-    settingsLog('certificate image quality set to ' + qSel.value);
+    settingsLog('worksheet PDF image quality set to ' + qSel.value);
     renderPdfQuality();
   });
 }
@@ -1647,7 +1647,7 @@ function renderPdfQuality(){
 // which is right — but it also means a file that never got uploaded fails
 // silently. Say so plainly instead.
 // ---------------------------------------------------------------------
-const APP_VERSION = 'v1.647';
+const APP_VERSION = 'v1.649';
 function runSelfCheck(){
   const el = document.getElementById('selfCheck');
   if(!el) return;
@@ -1655,10 +1655,10 @@ function runSelfCheck(){
     ['labcal_offsets.js',      'LabCalOffsets',     'probe offsets are remembered'],
     ['labcal_jobsheet.js',     'LabCalJobsheet',    'jobsheet worklist and routing'],
     ['labcal_save.js',         'LabCalSave',        'saving via the iPad share sheet'],
-    ['labcal_certs.js',        'LabCalCerts',       "the day's certificate list"],
+    ['labcal_certs.js',        'LabCalCerts',       "the day's worksheet PDF list"],
     ['labcal_units.js',        'LabCalUnits',       'reopening a unit to amend it'],
     ['labcal_backup.js',       'LabCalBackup',      'backup and restore'],
-    ['labcal_pdf.js',          'LabCalPdf',         'certificate size and style settings']
+    ['labcal_pdf.js',          'LabCalPdf',         'worksheet PDF size and style settings']
   ];
   const missing = expected.filter(([,g])=>!window[g]);
   if(!missing.length){ el.className='selfcheck'; return; }
@@ -1904,7 +1904,7 @@ function renderSettingsHint(){
   const style = (window.LabCalPdf && LabCalPdf.style && LabCalPdf.style() === 'text') ? 'text' : 'image';
   renderStatusStrip();
   hint.className = 'hint ' + cls;
-  hint.innerHTML = `${text} &nbsp;·&nbsp; certificates: <b>${style === 'text' ? 'text' : 'image'}</b>`;
+  hint.innerHTML = `${text} &nbsp;·&nbsp; worksheet PDFs: <b>${style === 'text' ? 'text' : 'image'}</b>`;
 }
 
 function setSettingsOpen(open, persist=true){

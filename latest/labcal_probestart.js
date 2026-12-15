@@ -1,4 +1,4 @@
-(window.LabCalBuild = window.LabCalBuild || {})['labcal_probestart.js'] = 'v1.647';  // file version — see labcal_build.js
+(window.LabCalBuild = window.LabCalBuild || {})['labcal_probestart.js'] = 'v1.649';  // file version — see labcal_build.js
 // ============================================================================
 // LabCal v1.628 (Radek, 9 Nov 2026) — "Probes & loading time" start panel.
 //
@@ -91,7 +91,7 @@
     if (!probeSel('air1') || !probeSel('air2')) return 'probe lists not ready';
     if (optionsOf(probeSel('air1')).length < 2) return 'probe lists not ready';
     try { if (T.afReadingsEntered && T.afReadingsEntered()) return 'As Found readings entered'; } catch (e) {}
-    try { if (global.LabCalUnits && global.LabCalUnits.standingOf && global.LabCalUnits.standingOf({ jobRef: job, serial: serial }).done) return 'certificate made'; } catch (e) {}
+    try { if (global.LabCalUnits && global.LabCalUnits.standingOf && global.LabCalUnits.standingOf({ jobRef: job, serial: serial }).done) return 'worksheet PDF made'; } catch (e) {}
     try { if (Q.pending(job, serial).length) return 'something already waiting for this unit'; } catch (e) {}
     try { if (global.LabCalTabLock && !global.LabCalTabLock.canWrite(job, serial)) return 'another tab has this unit'; } catch (e) {}
     try { if (global.LabCalUnits && global.LabCalUnits.editingIdentity && global.LabCalUnits.editingIdentity()) return 'serial being edited'; } catch (e) {}

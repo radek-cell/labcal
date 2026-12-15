@@ -1,4 +1,4 @@
-(window.LabCalBuild = window.LabCalBuild || {})['labcal_schedule.js'] = 'v1.647';  // file version — see labcal_build.js
+(window.LabCalBuild = window.LabCalBuild || {})['labcal_schedule.js'] = 'v1.649';  // file version — see labcal_build.js
 /* ==========================================================================
    LabCal — thermometer & probe timeline (v1.595, stage 1)
    --------------------------------------------------------------------------
@@ -226,8 +226,8 @@
 
   var STRAYS = 'calibration.html#strays';
   function warnNote(o) {
-    if (o.offList) return ' (That serial is not on job ' + o.job + '\u2019s list and has no certificate \u2014 most likely a serial typed in part or corrected later. Remove it in Tools \u203a Stray saved worksheets.)';
-    return ' (That worksheet has no certificate and was last changed ' + ago(o.savedAt) + ' \u2014 if it was never done, clear its times.)';
+    if (o.offList) return ' (That serial is not on job ' + o.job + '\u2019s list and has no worksheet PDF \u2014 most likely a serial typed in part or corrected later. Remove it in Tools \u203a Stray saved worksheets.)';
+    return ' (That worksheet has no worksheet PDF and was last changed ' + ago(o.savedAt) + ' \u2014 if it was never done, clear its times.)';
   }
   function overlap(a, b) { return a.s < b.e && b.s < a.e; }
   function link(u) { return 'calibration.html#job=' + encodeURIComponent(u.job) + '&unit=' + encodeURIComponent(u.serial) + '&open=1'; }
@@ -623,7 +623,7 @@
     for (var h = data.from; h <= data.to; h += 60) html += '<div class="ssTick" style="left:' + pct(h) + '"><span>' + hhmm(h).slice(0, 2) + '</span></div>';
     data.blocks.forEach(function (b) {
       var cls = 'ssBlk' + (b.mine ? ' mine' : b.clash ? ' clash' : b.draft ? ' draft' : '');
-      var what = (b.row === 'af' ? 'As Found ' : 'As Left ') + hhmm(b.s) + '–' + hhmm(b.e) + (b.probes ? ' · probes ' + b.probes : '') + (b.clash ? ' — overlaps this unit' : '') + (b.draft ? ' — old draft, no certificate' : '');
+      var what = (b.row === 'af' ? 'As Found ' : 'As Left ') + hhmm(b.s) + '–' + hhmm(b.e) + (b.probes ? ' · probes ' + b.probes : '') + (b.clash ? ' — overlaps this unit' : '') + (b.draft ? ' — old draft, no worksheet PDF' : '');
       html += '<button type="button" class="' + cls + '" style="left:' + pct(b.s) + ';width:' + ((b.e - b.s) / span * 100).toFixed(2) + '%"' +
         ' data-full="' + esc(b.full) + '" data-what="' + esc(what) + '" data-link="' + esc(b.link || '') + '" title="' + esc(b.full + ' · ' + what) + '">' +
         esc((b.mine ? 'This' : b.who) + ' ' + (b.row === 'af' ? 'AF' : 'AL')) + '</button>';
@@ -785,8 +785,8 @@
   function liveState(u, n, done, certRef, thermBusy) {
     var t = u.t;
     var left = function (e) { var m = Math.max(0, e - n); return m >= 60 ? Math.floor(m / 60) + ' h ' + (m % 60) + ' min left' : m + ' min left'; };
-    if (done) return { kind: 'done', text: 'Done' + (certRef ? ' · ' + certRef : ' · certificate made') };
-    if (t.alStart !== null && t.alEnd !== null && n >= t.alEnd) return { kind: 'ready', text: 'As Left finished ' + hhmm(t.alEnd) + ' — certificate next' };
+    if (done) return { kind: 'done', text: 'Done' + (certRef ? ' · ' + certRef : ' · worksheet PDF made') };
+    if (t.alStart !== null && t.alEnd !== null && n >= t.alEnd) return { kind: 'ready', text: 'As Left finished ' + hhmm(t.alEnd) + ' — worksheet PDF next' };
     if (t.alStart !== null && n >= t.alStart) return t.alEnd !== null ? { kind: 'cycle', text: 'As Left cycle · ' + left(t.alEnd), ends: t.alEnd } : { kind: 'cycle', text: 'As Left cycle' };
     if (t.alAdj !== null && n >= t.alAdj) {
       var r2 = t.alStart !== null ? t.alStart : t.alAdj + STAB_MIN;
@@ -796,7 +796,7 @@
     }
     if (t.afEnd !== null && t.afStart !== null && n >= t.afEnd) {
       if (t.alAdj !== null) return { kind: 'adjust', text: 'Adjusting — probes back in ' + hhmm(t.alAdj), ends: t.alAdj };
-      return { kind: 'ready', text: 'As Found finished ' + hhmm(t.afEnd) + ' — certificate or adjust' };
+      return { kind: 'ready', text: 'As Found finished ' + hhmm(t.afEnd) + ' — worksheet PDF or adjust' };
     }
     if (t.afStart !== null && n >= t.afStart) return t.afEnd !== null ? { kind: 'cycle', text: 'As Found cycle · ' + left(t.afEnd), ends: t.afEnd } : { kind: 'cycle', text: 'As Found cycle' };
     if (t.probesIn !== null && n >= t.probesIn) {

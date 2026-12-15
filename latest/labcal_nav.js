@@ -1,4 +1,4 @@
-(window.LabCalBuild = window.LabCalBuild || {})['labcal_nav.js'] = 'v1.647';  // file version — see labcal_build.js
+(window.LabCalBuild = window.LabCalBuild || {})['labcal_nav.js'] = 'v1.649';  // file version — see labcal_build.js
 /* ---------------------------------------------------------------------
    LabCal — Back / Home on the worksheet toolbar (v1.563)
    ---------------------------------------------------------------------
@@ -85,7 +85,7 @@
     if (saved) return true;
     return global.confirm(opts.unsavedMessage ||
       'The readings on this worksheet are NOT saved.\n\n' +
-      'They are only kept for a unit with a Job Ref and a Serial No. Fill those in (or generate the certificate) first, or they will be lost.\n\n' +
+      'They are only kept for a unit with a Job Ref and a Serial No. Fill those in (or generate the worksheet PDF) first, or they will be lost.\n\n' +
       'OK = leave anyway and lose them.  Cancel = stay here.');
   }
 
@@ -497,7 +497,7 @@
       var line1 = '<span class="lcu-n">' + esc(r.d.serial || '(no serial)') + '</span>' +
         '<span class="lcu-m">' + esc([r.d.model || r.d.equipment || '', r.sheet || 'no worksheet chosen'].filter(Boolean).join(' · ')) + '</span>';
       var st = [];
-      if (r.d.done) st.push(r.d.certRef ? 'certificate ' + r.d.certRef : 'certificate made');
+      if (r.d.done) st.push(r.d.certRef ? 'worksheet ' + r.d.certRef : 'worksheet PDF made');
       else if (pr.probes.length) st.push('<span class="lcu-pr">' + pr.probes.map(function (x) { return '<b>' + esc(x) + '</b>'; }).join('') + '</span>' +
         (pr.inAt ? 'in at <b>' + esc(pr.inAt) + '</b>' : 'no loading time'));
       if (stage && stage.text && stage.kind !== 'done') st.push('<span class="lcu-st k-' + esc(stage.kind) + '">' + esc(stage.text) + '</span>');
@@ -580,7 +580,7 @@
         seen[k] = true;
         return true;
       });
-    }, function (e) { console.warn('Certificate register not read for the unit history:', e); return []; });
+    }, function (e) { console.warn('Worksheet register not read for the unit history:', e); return []; });
   }
   function renderHistLine() {
     var el = doc.getElementById('lcHistLine'); if (!el) return;
@@ -622,7 +622,7 @@
       var l2 = [e.jobRef ? 'job ' + e.jobRef : '', e.site, e.location, e.model, SHEET_NAMES[e.sheet] || e.sheet].filter(Boolean).join(' · ');
       return '<div class="lcp-item"><div class="lcp-l1">' + esc(l1) + '</div><div class="lcp-l2">' + esc(l2) + '</div></div>';
     }).join('');
-    var p = panel('lcHistPanel', 'Serial ' + u.serial + ' — calibrated before', 'Certificates made on this iPad (kept about 13 months). Visits by other engineers are not included.',
+    var p = panel('lcHistPanel', 'Serial ' + u.serial + ' — calibrated before', 'Worksheet PDFs made on this iPad (kept about 13 months). Visits by other engineers are not included.',
       items, '<button type="button" class="primary" data-lcp="close">Close</button>');
     p.querySelector('[data-lcp="close"]').addEventListener('click', function () { closePanel('lcHistPanel'); });
   }
@@ -632,7 +632,7 @@
     el.type = 'button';
     el.id = 'lcHistLine';
     el.hidden = true;
-    el.setAttribute('aria-label', 'Earlier certificates for this serial');
+    el.setAttribute('aria-label', 'Earlier worksheets for this serial');
     el.addEventListener('click', showHistory);
     bar.appendChild(el);
     renderHistLine();
@@ -725,12 +725,12 @@
       doc.head.appendChild(st);
     }
     var box = doc.createElement('div');
-    box.id = 'lcCertView'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Certificate');
-    box.innerHTML = '<div class="cv-bar"><span class="cv-name">Opening certificate…</span>' +
+    box.id = 'lcCertView'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Worksheet');
+    box.innerHTML = '<div class="cv-bar"><span class="cv-name">Opening worksheet…</span>' +
       '<button type="button" class="cv-share" disabled>Share</button>' +
       (opts.jobUrl ? '<button type="button" class="cv-job">Back to job</button>' : '') +
       '<button type="button" class="cv-close">' + (opts.jobUrl ? 'Next unit' : 'Close') + '</button></div>' +
-      '<div class="cv-body"><div class="cv-msg">Opening certificate…</div></div>';
+      '<div class="cv-body"><div class="cv-msg">Opening worksheet…</div></div>';
     doc.body.appendChild(box);
     var prevOverflow = doc.body.style.overflow; doc.body.style.overflow = 'hidden';
     var body = box.querySelector('.cv-body'), name = box.querySelector('.cv-name'), share = box.querySelector('.cv-share');
@@ -752,8 +752,8 @@
     (C && C.get ? C.get(id) : Promise.resolve(null)).then(function (r) {
       rec = r;
       if (closed) return;
-      if (!rec || !(rec.blob instanceof Blob) || !rec.blob.size) { name.textContent = 'Certificate not found'; say('The PDF of this certificate is not stored on this iPad. Open the job list to check it.'); return; }
-      name.textContent = rec.filename || rec.certRef || 'Certificate';
+      if (!rec || !(rec.blob instanceof Blob) || !rec.blob.size) { name.textContent = 'Worksheet not found'; say('The PDF of this worksheet is not stored on this iPad. Open the job list to check it.'); return; }
+      name.textContent = rec.filename || rec.certRef || 'Worksheet';
       if (global.LabCalSave && global.LabCalSave.deliver) {
         share.disabled = false;
         share.addEventListener('click', function () { try { global.LabCalSave.deliver(rec.blob, rec.filename, { certIds: [rec.id] }); } catch (e) { console.warn(e); } });
@@ -781,7 +781,7 @@
         return next();
       });
     }).catch(function (e) {
-      console.warn('Certificate could not be shown', e);
+      console.warn('Worksheet could not be shown', e);
       if (!closed) say('This PDF could not be shown here (' + (e && e.message ? e.message : e) + '). Use Share to open it in Files.');
     });
   }
@@ -808,7 +808,7 @@
     thisUnitCert().then(function (rec) {
       if (!rec || !stay.isConnected) return;
       stay.setAttribute('data-cert', String(rec.id));
-      stay.textContent = 'View certificate';
+      stay.textContent = 'View worksheet PDF';
       stay.setAttribute('data-lcp', 'view');
     });
     p.querySelector('[data-lcp="list"]').addEventListener('click', function () {
@@ -1214,7 +1214,7 @@
   }
   // Names for the fields every worksheet shares (same ids on all sheets).
   var FIXED = {
-    certNo: 'Certificate No', sheetNo: 'Certificate No', certMode: 'Calibration or Verification (top of the sheet)', worksheetNo: 'Worksheet No', jobRef: 'Job Ref',
+    certNo: 'Worksheet No', sheetNo: 'Worksheet No', certMode: 'Calibration or Verification (top of the sheet)', worksheetNo: 'Worksheet No', jobRef: 'Job Ref',
     dateNative: 'Date', date: 'Date', site: 'Site', department: 'Department', dept: 'Department',
     manufacturer: 'Manufacturer', manufacturerOther: 'Manufacturer (other)', deviceType: 'Device type',
     model: 'Model', serial: 'Serial No', load: 'Load', calSystem: 'Calibration system',
@@ -1324,7 +1324,7 @@
     panel.classList.toggle('alldone', left === 0);
     h.textContent = left === 0
       ? 'All listed fields are filled in — tap Generate PDF again.'
-      : left + ' field' + (left === 1 ? '' : 's') + ' to complete before the certificate can be made. Tap a name to go to it.';
+      : left + ' field' + (left === 1 ? '' : 's') + ' to complete before the worksheet PDF can be made. Tap a name to go to it.';
   }
   // While the list is open the page gets extra room at the top, so a field
   // at the very top of the worksheet can still be scrolled clear of the list.
@@ -1432,7 +1432,7 @@
       place();
       refresh();
       makeRoom();
-      try { if (global.LabCalLog) global.LabCalLog.add('warn', (global.__lcChecking ? 'Check certificate: ' : 'Generate PDF: ') + list.length + ' field(s) missing / wrong format'); } catch (e) {}
+      try { if (global.LabCalLog) global.LabCalLog.add('warn', (global.__lcChecking ? 'Check worksheet: ' : 'Generate PDF: ') + list.length + ' field(s) missing / wrong format'); } catch (e) {}
       go(list[0].el);
       return true;
     } catch (e) {
@@ -1579,8 +1579,8 @@
     });
   }
   var MSG_BAR = 'As Found is now within tolerance, but As Left readings are still entered. If As Found is right, remove the As Left readings (otherwise correct As Found).';
-  var MSG_BLOCK = 'As Found is within tolerance, but As Left readings are still entered — the certificate would show As Left readings for an adjustment that was not needed.\n\nCheck the As Found readings, or press "Remove As Left readings" in the As Left bar.';
-  var MSG_CONFIRM = 'Remove the As Left readings, final offsets / set point, As Left times and the "Adjustment made" note?\n\nAs Found is within tolerance, so they will not be on the certificate.';
+  var MSG_BLOCK = 'As Found is within tolerance, but As Left readings are still entered — the worksheet PDF would show As Left readings for an adjustment that was not needed.\n\nCheck the As Found readings, or press "Remove As Left readings" in the As Left bar.';
+  var MSG_CONFIRM = 'Remove the As Left readings, final offsets / set point, As Left times and the "Adjustment made" note?\n\nAs Found is within tolerance, so they will not be on the worksheet PDF.';
   function showBar(el) {
     if (!el) return;
     el.className = 'statusbar bad';
@@ -1632,7 +1632,7 @@
     note = doc.createElement('div');
     note.id = 'lcCheckOk';
     note.setAttribute('role', 'status');
-    note.textContent = '✓ Check passed — everything needed for the certificate is filled in. Ready for Generate PDF.';
+    note.textContent = '✓ Check passed — everything needed for the worksheet PDF is filled in. Ready for Generate PDF.';
     note.style.cssText = 'position:fixed;left:12px;right:12px;max-width:980px;margin:0 auto;z-index:46;background:#e9f7ef;' +
       'border:2px solid #2e8b57;color:#174d2f;border-radius:10px;padding:12px 14px;font:600 15px/1.4 -apple-system,system-ui,sans-serif;' +
       'box-shadow:0 6px 18px rgba(0,0,0,.2)';
@@ -1652,10 +1652,10 @@
     var ok = false;
     global.__lcChecking = true;
     try { ok = fn() === true; }
-    catch (e) { try { console.error('Check certificate failed:', e); } catch (e2) {} global.alert('The check could not run: ' + (e && e.message ? e.message : e)); }
+    catch (e) { try { console.error('Check worksheet failed:', e); } catch (e2) {} global.alert('The check could not run: ' + (e && e.message ? e.message : e)); }
     finally { global.__lcChecking = false; }
     if (ok) showOk();
-    try { if (global.LabCalLog) global.LabCalLog.add('info', 'Check certificate: ' + (ok ? 'passed' : 'something to correct')); } catch (e) {}
+    try { if (global.LabCalLog) global.LabCalLog.add('info', 'Check worksheet: ' + (ok ? 'passed' : 'something to correct')); } catch (e) {}
     return ok;
   }
   function add() {
@@ -1665,7 +1665,7 @@
     b.type = 'button';
     b.id = 'lcCheckBtn';
     b.className = 'btn light';
-    b.textContent = 'Check certificate';
+    b.textContent = 'Check worksheet';
     b.title = 'Show what is still missing or wrong — the same check as Generate PDF, without making the PDF';
     b.setAttribute('data-short', 'Check');   // narrow screens: "Check", like Save / PDF
     b.classList.add('lcShort');

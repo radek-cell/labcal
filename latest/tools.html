@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="labcal-build" content="v1.647">
+<meta name="labcal-build" content="v1.649">
 <script src="labcal_build.js"></script>
 <script src="labcal_errlog.js"></script>
 <script src="labcal_shell.js"></script>  <!-- v1.619: side menu -->
@@ -216,7 +216,7 @@ footer{
 
   <footer>
     <span>LabCal Calibration Suite · offline worksheet toolkit</span>
-    <span id="footYear">v1.647</span>
+    <span id="footYear">v1.649</span>
   </footer>
 
 </div>
@@ -241,10 +241,10 @@ const tools = [
   },
   {
     code:'TL-02',
-    short:'Join and sort certificates, worksheets and jobsheets into one file',
+    short:'Join and sort worksheet PDFs, worksheets and jobsheets into one file',
     color:'violet',
     title:'PDF Merge & Reorder',
-    desc:'Combine certificates, worksheets and jobsheets into a single PDF — drag to reorder, rotate and delete pages. Fully self-contained, iPad-friendly.',
+    desc:'Combine worksheet PDFs, worksheets and jobsheets into a single PDF — drag to reorder, rotate and delete pages. Fully self-contained, iPad-friendly.',
     href:'pdf_merge_reorder.html',
     status:'active',
     meta:'self-contained · 1.9 MB',
@@ -266,7 +266,7 @@ const tools = [
     short:'Saved worksheets that belong to no unit on this iPad — review and remove',
     color:'green',
     title:'Stray saved worksheets',
-    desc:'Saved worksheets that belong to no unit on this iPad\'s job lists — usually a serial typed in part or corrected on the worksheet — and older saves of a unit left on a different worksheet than the one it carried on in. Review and remove them. Certificates are not touched.',
+    desc:'Saved worksheets that belong to no unit on this iPad\'s job lists — usually a serial typed in part or corrected on the worksheet — and older saves of a unit left on a different worksheet than the one it carried on in. Review and remove them. Worksheet PDFs are not touched.',
     href:'calibration.html#strays',
     status:'active',
     meta:'saved on this iPad',
@@ -333,7 +333,7 @@ function renderDate(){
   const d = new Date();
   const opts = {day:'2-digit', month:'short', year:'numeric'};
   document.getElementById('todayDate').textContent = d.toLocaleDateString('en-GB', opts).toUpperCase();
-  document.getElementById('footYear').textContent = 'v1.647 · ' + d.getFullYear();
+  document.getElementById('footYear').textContent = 'v1.649 · ' + d.getFullYear();
 }
 
 renderCards();

@@ -1,4 +1,4 @@
-(window.LabCalBuild = window.LabCalBuild || {})['labcal_shell.js'] = 'v1.647';  // file version — see labcal_build.js
+(window.LabCalBuild = window.LabCalBuild || {})['labcal_shell.js'] = 'v1.649';  // file version — see labcal_build.js
 /* LabCal v1.620 (logo) / v1.619 — side menu on every page (UI redesign, stage 1).
  * ---------------------------------------------------------------------------
  * Radek (6 Nov 2026): the "Licznik Prądu" look — a menu down the left side on
@@ -146,7 +146,7 @@
     { id: 'probes', label: 'Live probes', href: 'live_probes.html', badge: 'running' },
     { sep: 'Library' },
     { id: 'worksheets', label: 'Worksheets', href: 'calibration.html#worksheets' },
-    { id: 'certificates', label: 'Certificates', soon: true },
+    { id: 'certificates', label: 'Worksheets', soon: true },
     { id: 'tools', label: 'Tools', href: 'tools.html' },
     { id: 'settings', label: 'Settings', href: 'index.html#settings' }
   ];

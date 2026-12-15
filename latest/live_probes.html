@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="labcal-build" content="v1.647">
+<meta name="labcal-build" content="v1.649">
 <script src="labcal_build.js"></script>
 <script src="labcal_errlog.js"></script>
 <script src="labcal_shell.js"></script>  <!-- v1.619: side menu -->
@@ -384,7 +384,7 @@ body{background:#F4F6F9;color:var(--ink);font-family:var(--sans);-webkit-font-sm
       <span><i style="background:var(--stab)"></i>Stabilise</span>
       <span><i style="background:var(--cycle)"></i>Cycle</span>
       <span><i style="background:var(--adjust)"></i>Adjust</span>
-      <span><i style="background:var(--cert)"></i>Cert</span>
+      <span><i style="background:var(--cert)"></i>PDF</span>
       <span><i style="background:var(--stab);background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.45) 0 3px,transparent 3px 6px);opacity:.7"></i>Expected (no Cycle start yet)</span>
       <span><i style="background:#fff;border:2px dashed #006BA6"></i>Plan</span>
       <span class="lp-rules">Rules: stabilise ≥ 30 min · cycle ≥ 20 min (Air) / 40 min (Air + Load)</span>
@@ -406,7 +406,7 @@ body{background:#F4F6F9;color:var(--ink);font-family:var(--sans);-webkit-font-sm
   var pop = null;    // {i, min} while the "set this time" bubble is open
   var waitList = [];
   var ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M5 10h14M9 6v2M9 13v3"/></svg>';
-  var SEG_NAME = { stab: 'Stabilise', cycle: 'Cycle', adjust: 'Adjust', cert: 'Cert' };
+  var SEG_NAME = { stab: 'Stabilise', cycle: 'Cycle', adjust: 'Adjust', cert: 'PDF' };
   var last = null;
   var Q = window.LabCalLiveQueue;           // v1.625: times sent to the worksheets
   var sheet = null;                         // v1.625: the open "Set time" sheet
@@ -1034,7 +1034,7 @@ body{background:#F4F6F9;color:var(--ink);font-family:var(--sans);-webkit-font-sm
         var mins = g.e - g.s;
         var lbl = g.kind === 'cert' ? '' : g.kind === 'cycle' ? 'Cycle ' + mins : SEG_NAME[g.kind];
         var what = (g.row === 'af' ? 'As Found ' : g.row === 'al' ? 'As Left ' : '') + SEG_NAME[g.kind].toLowerCase() + ' ' +
-          (g.kind === 'cert' ? '— certificate made' : hm(g.s) + '–' + hm(g.e) + ' (' + mins + ' min)' + (g.planned ? ' — expected, Cycle start not entered yet' : ''));
+          (g.kind === 'cert' ? '— worksheet PDF made' : hm(g.s) + '–' + hm(g.e) + ' (' + mins + ' min)' + (g.planned ? ' — expected, Cycle start not entered yet' : ''));
         return '<button type="button" class="lp-seg k-' + g.kind + (g.planned ? ' planned' : '') + '" style="left:' + pct(a) + ';width:' + ((b - a) / span * 100).toFixed(3) + '%"' +
           ' data-what="' + esc(what) + '" title="' + esc(what) + '">' + esc(lbl) + '</button>';
       }).join('');

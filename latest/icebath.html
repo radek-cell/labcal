@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="labcal-build" content="v1.647">
+<meta name="labcal-build" content="v1.649">
 <script src="labcal_build.js"></script>
 <script src="labcal_errlog.js"></script>
 <script src="labcal_shell.js"></script>  <!-- v1.619: side menu -->
@@ -318,7 +318,7 @@ table.ib-t{border-collapse:collapse;width:100%;font-size:15px}
 
   <footer>
     <span>LabCal Calibration Suite · offline worksheet toolkit</span>
-    <span id="footYear">v1.647</span>
+    <span id="footYear">v1.649</span>
   </footer>
 </div>
 
@@ -329,7 +329,7 @@ table.ib-t{border-collapse:collapse;width:100%;font-size:15px}
 // Excel "Ice Bath Results Sheet" formulas); this page is the form only.
 // ---------------------------------------------------------------------
 const IB = window.LabCalIceBath;
-const APP_VERSION = 'v1.647';
+const APP_VERSION = 'v1.649';
 const $ = id => document.getElementById(id);
 const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let D = null;          // the draft being filled in
@@ -530,7 +530,7 @@ function openCheck(id){
 }
 $('btnViewBack').onclick = () => { show('vList'); renderList(); };
 
-document.getElementById('footYear').textContent = 'v1.647 · ' + new Date().getFullYear();
+document.getElementById('footYear').textContent = 'v1.649 · ' + new Date().getFullYear();
 if(location.hash === '#new' && dostmann().raw){ startOrResume(); } else { show('vList'); renderList(); }
 window.addEventListener('pageshow', () => { if(!$('vList').hidden) renderList(); });
 </script>

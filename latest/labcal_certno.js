@@ -1,4 +1,4 @@
-(window.LabCalBuild = window.LabCalBuild || {})['labcal_certno.js'] = 'v1.647';  // file version — see labcal_build.js
+(window.LabCalBuild = window.LabCalBuild || {})['labcal_certno.js'] = 'v1.649';  // file version — see labcal_build.js
 /* ---------------------------------------------------------------------
    LabCal — certificate numbers given automatically (v1.612)
    ---------------------------------------------------------------------
@@ -71,9 +71,9 @@
     var prefix = prefixFor(ctx.code, ctx.jobRef);
     if (!validCode(ctx.code)) return Promise.reject(new Error('no engineer code'));
     if (!jobDigits(ctx.jobRef)) return Promise.reject(new Error('no job number'));
-    if (!C || !C.all || (C.supported && !C.supported())) return Promise.reject(new Error('certificate storage is not available'));
+    if (!C || !C.all || (C.supported && !C.supported())) return Promise.reject(new Error('worksheet storage is not available'));
     var regP = C.registerAll ? Promise.resolve().then(C.registerAll).catch(function (e) {
-      console.warn('Certificate register not read for numbering:', e); return [];
+      console.warn('Worksheet register not read for numbering:', e); return [];
     }) : Promise.resolve([]);
     return Promise.all([C.all(), regP]).then(function (res) {
       var recs = res[0] || [], lines = res[1] || [];
@@ -184,9 +184,9 @@
       var note = $('certModeNote');
       if (note) {
         var code = engineerCode(), bad = false, text;
-        if (!m) text = 'Choose one before you start. Calibration gets a certificate number when the PDF is made; Verification has no number.';
-        else if (m === 'verification') text = 'No certificate number — the certificate says "Verification".';
-        else if (!code) { bad = true; text = 'Your offsets file has no engineer code, so no certificate number can be given. Ask the office for a new offsets file from LabCal Office.'; }
+        if (!m) text = 'Choose one before you start. Calibration gets a worksheet number when the PDF is made; Verification has no number.';
+        else if (m === 'verification') text = 'No worksheet number — the worksheet PDF says "Verification".';
+        else if (!code) { bad = true; text = 'Your offsets file has no engineer code, so no worksheet number can be given. Ask the office for a new offsets file from LabCal Office.'; }
         else text = 'The number is given when the PDF is made: ' + code + (jobDigits(($('jobRef') || {}).value) || '<job>') + '-001, -002 …';
         note.textContent = text;
         note.classList.toggle('bad', bad);
@@ -281,7 +281,7 @@
     var f = field(), m = mode();
     if (!f) return Promise.resolve(true);
     if (!m) {
-      global.alert('Choose CALIBRATION or VERIFICATION at the top of the worksheet first.\n\nNo certificate was made.');
+      global.alert('Choose CALIBRATION or VERIFICATION at the top of the worksheet first.\n\nNo worksheet PDF was made.');
       try { modeEl().classList.add('invalid'); $('certModeBox').scrollIntoView({ block: 'center' }); } catch (e) {}
       return Promise.resolve(false);
     }
@@ -292,31 +292,31 @@
     }
     var code = engineerCode();
     if (!code) {
-      global.alert('No engineer code in your offsets file, so no certificate number can be given.\n\n' +
-        'Ask the office for a new offsets file made in LabCal Office (it carries your engineer code, e.g. RZ), load it on the LabCal home page, then generate again.\n\nNo certificate was made.');
+      global.alert('No engineer code in your offsets file, so no worksheet number can be given.\n\n' +
+        'Ask the office for a new offsets file made in LabCal Office (it carries your engineer code, e.g. RZ), load it on the LabCal home page, then generate again.\n\nNo worksheet PDF was made.');
       return Promise.resolve(false);
     }
     var jobRef = String(($('jobRef') || {}).value || '').trim();
     if (!jobDigits(jobRef)) {
-      global.alert('The Job Reference No has no number in it (e.g. ENQ145551), so no certificate number can be given.\n\nNo certificate was made.');
+      global.alert('The Job Reference No has no number in it (e.g. ENQ145551), so no worksheet number can be given.\n\nNo worksheet PDF was made.');
       try { $('jobRef').focus(); } catch (e) {}
       return Promise.resolve(false);
     }
     var serial = String(($('serial') || {}).value || '').trim();
     var timer;
-    var wait = new Promise(function (res, rej) { timer = global.setTimeout(function () { rej(new Error('certificate storage did not answer')); }, (global.LabCalCertNo && global.LabCalCertNo.waitMs) || WAIT_MS); });
+    var wait = new Promise(function (res, rej) { timer = global.setTimeout(function () { rej(new Error('worksheet storage did not answer')); }, (global.LabCalCertNo && global.LabCalCertNo.waitMs) || WAIT_MS); });
     var finder = (global.LabCalCertNo && global.LabCalCertNo.allocate) || allocate;
     return Promise.race([finder({ code: code, jobRef: jobRef, serial: serial, uid: ctx.uid || '' }), wait]).then(function (r) {
       global.clearTimeout(timer);
       f.value = r.certRef; fire(f);
       try { if (global.LabCalGuard && global.LabCalGuard.setCertRef) global.LabCalGuard.setCertRef(r.certRef); } catch (e) {}
-      try { if (global.LabCalLog) global.LabCalLog.add('info', 'Certificate number ' + r.certRef + (r.reused ? ' (kept for this unit)' : ' (new)')); } catch (e) {}
+      try { if (global.LabCalLog) global.LabCalLog.add('info', 'Worksheet number ' + r.certRef + (r.reused ? ' (kept for this unit)' : ' (new)')); } catch (e) {}
       return true;
     }, function (e) {
       global.clearTimeout(timer);
-      console.warn('Certificate number not given:', e);
-      global.alert('The certificate number could not be given (' + ((e && e.message) || e) + ').\n\n' +
-        'LabCal never guesses a number. Wait a moment and tap Generate PDF again; if it keeps happening, close and reopen LabCal.\n\nNo certificate was made.');
+      console.warn('Worksheet number not given:', e);
+      global.alert('The worksheet number could not be given (' + ((e && e.message) || e) + ').\n\n' +
+        'LabCal never guesses a number. Wait a moment and tap Generate PDF again; if it keeps happening, close and reopen LabCal.\n\nNo worksheet PDF was made.');
       return false;
     });
   }

@@ -1,4 +1,4 @@
-(window.LabCalBuild = window.LabCalBuild || {})['labcal_testmode.js'] = 'v1.647';  // file version — see labcal_build.js
+(window.LabCalBuild = window.LabCalBuild || {})['labcal_testmode.js'] = 'v1.649';  // file version — see labcal_build.js
 /* ---------------------------------------------------------------------
    LabCal — TEST MODE (v1.547)
    ---------------------------------------------------------------------
@@ -44,7 +44,7 @@
     (doc.head || doc.body).appendChild(st);
     var bar = doc.createElement('div');
     bar.id = 'labcal-test-bar';
-    bar.textContent = 'TEST VERSION — ' + host + ' — certificates made here are NOT valid';
+    bar.textContent = 'TEST VERSION — ' + host + ' — worksheet PDFs made here are NOT valid';
     doc.body.appendChild(bar);
   }
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', addBar);

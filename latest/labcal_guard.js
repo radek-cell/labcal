@@ -1,4 +1,4 @@
-(window.LabCalBuild = window.LabCalBuild || {})['labcal_guard.js'] = 'v1.647';  // file version — see labcal_build.js
+(window.LabCalBuild = window.LabCalBuild || {})['labcal_guard.js'] = 'v1.649';  // file version — see labcal_build.js
 /* ---------------------------------------------------------------------
    LabCal — certificate identity guard (v1.550)
    ---------------------------------------------------------------------
@@ -72,7 +72,7 @@
           'Serial number check\n\n' +
           'This worksheet was opened for:\n  ' + (linked.model || 'unit') + ' — serial ' + linked.serial + '  (job ' + job.callNumber + ')\n\n' +
           'but the worksheet now says serial ' + ctx.serial + '.\n\n' +
-          'OK = generate; the certificate is filed against that unit and its serial is updated to ' + ctx.serial + '.\n' +
+          'OK = generate; the worksheet PDF is filed against that unit and its serial is updated to ' + ctx.serial + '.\n' +
           'Cancel = go back and check the serial.');
         if (!go) return { ok: false };
       }
@@ -86,7 +86,7 @@
         'This worksheet was not opened from the job list.\n\n' +
         'Serial ' + ctx.serial + ' is on job ' + job.callNumber + ':\n  ' +
         (match.model || 'unit') + (match.location ? ' — ' + match.location : '') + '\n\n' +
-        'OK = generate and file the certificate against that unit.\nCancel = go back.');
+        'OK = generate and file the worksheet PDF against that unit.\nCancel = go back.');
       if (!ok) return { ok: false };
       J.setLink({ jobRef: job.callNumber, serial: match.serial, uid: match.uid || '' });
       return { ok: true, uid: match.uid || '' };
@@ -100,7 +100,7 @@
         'Serial ' + ctx.serial + ' is on the job sheet for job ' + job.callNumber + ',\n' +
         'but it has not been added to the job on this iPad yet:\n  ' +
         (waiting.model || 'unit') + (waiting.location ? ' — ' + waiting.location : '') + '\n\n' +
-        'OK = add it to the job and file the certificate against it.\nCancel = go back.');
+        'OK = add it to the job and file the worksheet PDF against it.\nCancel = go back.');
       if (!add) return { ok: false };
       var res = J.withJobRef(job.callNumber, function () { return J.addFromSheet([{ pid: waiting.pid }]); });
       var nd = res && res.added && res.added[0];
@@ -111,7 +111,7 @@
     }
     var anyway = global.confirm(
       'Serial ' + (ctx.serial || '(blank)') + ' is NOT on the list for job ' + job.callNumber + '.\n\n' +
-      'The certificate will not be linked to any unit of that job.\n\n' +
+      'The worksheet PDF will not be linked to any unit of that job.\n\n' +
       'OK = generate anyway.\nCancel = go back and check the serial or job reference.');
     if (!anyway) return { ok: false };
     J.setLink(null);
@@ -166,7 +166,7 @@
     });
     return out;
   }
-  var FIELD_NAMES = { comments: 'Comments', certNo: 'Certificate No', rtMax: 'Room temp Max', rtMin: 'Room temp Min', al_adj_made: 'Adjustment made', initialSetpoint: 'Initial set point', finalSetpoint: 'Final set point' };
+  var FIELD_NAMES = { comments: 'Comments', certNo: 'Worksheet No', rtMax: 'Room temp Max', rtMin: 'Room temp Min', al_adj_made: 'Adjustment made', initialSetpoint: 'Initial set point', finalSetpoint: 'Final set point' };
   function fieldLabel(el) {
     if (el.id && FIELD_NAMES[el.id]) return FIELD_NAMES[el.id];
     if (/^af_/.test(el.id || '')) return 'As Found readings';
@@ -204,17 +204,17 @@
     ctx = ctx || {};
     if (isPlaceholderSerial(ctx.serial)) {
       global.alert('Serial No "' + String(ctx.serial || '').trim() + '" is not a real serial number.\n\n' +
-        'Every unit must have its own serial number on the certificate. Enter the serial from the unit\'s rating plate.\n\nNo certificate was made.');
+        'Every unit must have its own serial number on the worksheet PDF. Enter the serial from the unit\'s rating plate.\n\nNo worksheet PDF was made.');
       try { var el = global.document && global.document.getElementById('serial'); if (el) el.focus(); } catch (e) {}
       return Promise.resolve({ ok: false, rev: 1, uid: '' });
     }
     var bad = [];
     try { bad = unprintableFields(global.document); } catch (e) { console.warn('Character check skipped:', e); }
     if (bad.length) {
-      global.alert('Special characters are not allowed on a certificate:\n\n' +
+      global.alert('Special characters are not allowed on a worksheet PDF:\n\n' +
         bad.slice(0, 5).map(function (b) { return '\u2022 ' + b.label + ': ' + b.chars.join(' '); }).join('\n') +
         (bad.length > 5 ? '\n\u2022 \u2026 and ' + (bad.length - 5) + ' more' : '') +
-        '\n\nReplace them with plain letters (e.g. \u0177 \u2192 y, \u0141 \u2192 L).\n\nNo certificate was made.');
+        '\n\nReplace them with plain letters (e.g. \u0177 \u2192 y, \u0141 \u2192 L).\n\nNo worksheet PDF was made.');
       try { bad[0].el.focus(); } catch (e) {}
       return Promise.resolve({ ok: false, rev: 1, uid: '' });
     }
@@ -222,7 +222,7 @@
     try {
       if (global.LabCalTabLock && !global.LabCalTabLock.canWrite(ctx.jobRef, ctx.serial)) {
         global.alert('Serial ' + (ctx.serial || '') + (ctx.jobRef ? ' (job ' + ctx.jobRef + ')' : '') +
-          ' is open in another tab.\n\nNo certificate was made. Use the other tab, or open the unit again from the job list.');
+          ' is open in another tab.\n\nNo worksheet PDF was made. Use the other tab, or open the unit again from the job list.');
         return Promise.resolve({ ok: false, rev: 1, uid: '' });
       }
     } catch (e) {}
@@ -242,8 +242,8 @@
       console.warn(text);
     }
     function notChecked() {
-      note('amber', 'Earlier certificates for serial ' + (ctx.serial || '?') + ' were NOT checked (certificate storage did not answer).\n' +
-        'If this unit already had a certificate on this job, the new one is not marked as revised (_rev2).');
+      note('amber', 'Earlier worksheet PDFs for serial ' + (ctx.serial || '?') + ' were NOT checked (worksheet PDF storage did not answer).\n' +
+        'If this unit already had a worksheet PDF on this job, the new one is not marked as revised (_rev2).');
     }
     var work = earlierCertificates(ctx, id.uid).then(function (prior) {
       settled = true;
@@ -252,12 +252,12 @@
         prior = prior.filter(function (r) { return !r.savedAt || String(r.savedAt) < startedIso; });
         if (prior.length) {
           var s0 = prior.slice().sort(function (a, b) { return String(a.savedAt) < String(b.savedAt) ? -1 : 1; })[0];
-          note('red', 'Serial ' + (ctx.serial || '?') + ' already had a certificate: ' +
+          note('red', 'Serial ' + (ctx.serial || '?') + ' already had a worksheet PDF: ' +
             (s0.certRef || s0.summary || s0.filename) + ' \u2014 ' + dayLabel(s0.savedAt || s0.day) + '.\n' +
-            'The check finished late, so the certificate just made was NOT named as a revision (_rev2). ' +
-            'Tap Generate PDF again to make a correctly named revised certificate, and use that one.');
+            'The check finished late, so the worksheet PDF just made was NOT named as a revision (_rev2). ' +
+            'Tap Generate PDF again to make a correctly named revised worksheet PDF, and use that one.');
         } else {
-          console.warn('Certificate history check finished late (serial ' + (ctx.serial || '?') + '): no earlier certificate.');
+          console.warn('Worksheet history check finished late (serial ' + (ctx.serial || '?') + '): no earlier worksheet PDF.');
         }
         return { ok: true, rev: 1 };
       }
@@ -267,15 +267,15 @@
         .sort(function (a, b) { return String(a.savedAt) < String(b.savedAt) ? 1 : -1; })[0];
       var nextRev = prior.reduce(function (m, r) { return Math.max(m, revOf(r)); }, 1) + 1;
       var yes = global.confirm(
-        'This unit already has a certificate:\n  ' +
+        'This unit already has a worksheet PDF:\n  ' +
         (shown.certRef || shown.summary || shown.filename) + '  \u2014  ' + dayLabel(shown.savedAt || shown.day) + '\n\n' +
-        'Generate a REVISED certificate?\n' +
+        'Generate a REVISED worksheet PDF?\n' +
         'The earlier one stays on record, marked as superseded. The new file is named \u2026_rev' + nextRev + '.pdf so the two can never be mixed up.\n\n' +
-        'OK = revised certificate.  Cancel = go back.');
+        'OK = revised worksheet PDF.  Cancel = go back.');
       return yes ? { ok: true, rev: nextRev } : { ok: false, rev: nextRev };
     }).catch(function (e) {
       settled = true;
-      console.warn('Certificate history check failed:', e);
+      console.warn('Worksheet history check failed:', e);
       notChecked();
       return { ok: true, rev: 1 };
     });
@@ -283,7 +283,7 @@
     return Promise.race([work, timer]).then(function (r) {
       if (r === 'timeout') {
         timedOut = true;
-        console.warn('Certificate history check still waiting after 2.5 s \u2014 carrying on, finishing it in the background.');
+        console.warn('Worksheet history check still waiting after 2.5 s \u2014 carrying on, finishing it in the background.');
         setTimeout(function () { if (!settled) { settled = true; notChecked(); } }, (global.LabCalGuard && global.LabCalGuard.lateGiveUpMs) || 30000);
         r = { ok: true, rev: 1 };
       }

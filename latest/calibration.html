@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="labcal-build" content="v1.647">
+<meta name="labcal-build" content="v1.649">
 <script src="labcal_build.js"></script>
 <script src="labcal_errlog.js"></script>
 <script src="labcal_shell.js"></script>  <!-- v1.619: side menu -->
@@ -857,7 +857,7 @@ html.lcs-view-ws #packCombinePanel,html.lcs-view-ws #straysPanel{display:none!im
   <div class="hero">
     <p class="eyebrow">Section 01 · Calibration</p>
     <h1 id="lcsCalTitle">Current job</h1>
-    <p class="lede">Calendar, job lists and certificates — everything is kept on this iPad and works with no signal.</p>
+    <p class="lede">Calendar, job lists and worksheets — everything is kept on this iPad and works with no signal.</p>
   </div>
 
   <div class="offsets" id="offsetStrip"></div>
@@ -883,7 +883,7 @@ html.lcs-view-ws #packCombinePanel,html.lcs-view-ws #straysPanel{display:none!im
 
   <footer>
     <span>LabCal Calibration Suite · offline worksheet toolkit</span>
-    <span id="footYear">v1.647</span>
+    <span id="footYear">v1.649</span>
   </footer>
 
 </div>
@@ -1128,7 +1128,7 @@ function renderDate(){
   const d = new Date();
   const opts = {day:'2-digit', month:'short', year:'numeric'};
   document.getElementById('todayDate').textContent = d.toLocaleDateString('en-GB', opts).toUpperCase();
-  document.getElementById('footYear').textContent = 'v1.647 · ' + d.getFullYear();
+  document.getElementById('footYear').textContent = 'v1.649 · ' + d.getFullYear();
 }
 
 
@@ -1197,15 +1197,15 @@ function findPickerHtml(d){
   // the iPad — let the engineer put it back against this unit.
   const fromFiles = `<div class="findrow">
         <span class="fr-name">Add the PDF from Files</span>
-        <span class="fr-meta">pick ${jesc(d.certRef || 'the certificate')} in Files / iCloud — it is stored against ${jesc(d.serial || d.model)}</span>
+        <span class="fr-meta">pick ${jesc(d.certRef || 'the worksheet')} in Files / iCloud — it is stored against ${jesc(d.serial || d.model)}</span>
         <button class="cbtn mini" type="button" data-addfile="1">Choose PDF…</button>
       </div>`;
   if(!list.length){
-    return `<div class="findbox"><div class="findnote">Nothing else is in certificate storage on this device — ${allCertsCache.length} certificate${allCertsCache.length===1?'':'s'} in total. The PDF was saved out, but no record of it was kept here.</div>${fromFiles}</div>`;
+    return `<div class="findbox"><div class="findnote">Nothing else is in worksheet storage on this device — ${allCertsCache.length} worksheet${allCertsCache.length===1?'':'s'} in total. The PDF was saved out, but no record of it was kept here.</div>${fromFiles}</div>`;
   }
   return `<div class="findbox">
     ${fromFiles}
-    <div class="findnote">${allCertsCache.length} certificate${allCertsCache.length===1?'':'s'} in storage. Pick the one for ${jesc(d.serial || d.model)} and it will be filed against this unit.</div>
+    <div class="findnote">${allCertsCache.length} worksheet${allCertsCache.length===1?'':'s'} in storage. Pick the one for ${jesc(d.serial || d.model)} and it will be filed against this unit.</div>
     ${list.map(c=>`
       <div class="findrow">
         <span class="fr-name">${jesc(c.summary || c.certRef || c.filename)}</span>
@@ -1469,7 +1469,7 @@ async function renderDayView(){
       <div class="jobcard" data-job="__none__">
         <div>
           <div class="jc-ref">No job reference</div>
-          <div class="jc-sub">${orphan} certificate${orphan===1?'':'s'} on this day not tied to a job</div>
+          <div class="jc-sub">${orphan} worksheet${orphan===1?'':'s'} on this day not tied to a job</div>
         </div>
         <div class="jc-open">Open →</div>
       </div>` : '';
@@ -1556,7 +1556,7 @@ async function binHtml(){
   const jobIds = new Set(jobs.map(j=>j.id));
   const withJob = id => certs.filter(c=>c.binnedWith === id);
   const loose = certs.filter(c=>!c.binnedWith || !jobIds.has(c.binnedWith));
-  const what = [jobs.length ? `${jobs.length} job${jobs.length===1?'':'s'}` : '', certs.length ? `${certs.length} certificate${certs.length===1?'':'s'}` : ''].filter(Boolean).join(' · ');
+  const what = [jobs.length ? `${jobs.length} job${jobs.length===1?'':'s'}` : '', certs.length ? `${certs.length} worksheet${certs.length===1?'':'s'}` : ''].filter(Boolean).join(' · ');
   const days = (window.LabCalCerts && LabCalCerts.BIN_DAYS) || 30;
   if(!binOpen) return `<button class="jfold binfold" type="button" id="binToggle" aria-expanded="false">
       <span class="jf-chev" aria-hidden="true">▸</span> 🗑 Bin — ${what} <span class="jf-act">Show</span></button>`;
@@ -1565,10 +1565,10 @@ async function binHtml(){
     return `<div class="binrow">
       <div class="bin-main">
         <div class="bin-name">Job ${jesc(j.callNumber || '(no job reference)')}${j.customer?' · '+jesc(j.customer):''}</div>
-        <div class="bin-meta">${j.units} unit${j.units===1?'':'s'}${j.done?` (${j.done} done)`:''}${j.withReadings?` · readings for ${j.withReadings}`:''}${n?` · ${n} certificate${n===1?'':'s'}`:''}${j.fileName?' · '+jesc(j.fileName):''} · deleted ${jesc(fmtStamp(j.deletedAt))} · removed for good ${jesc(fmtDay(j.purgeOn))}</div>
+        <div class="bin-meta">${j.units} unit${j.units===1?'':'s'}${j.done?` (${j.done} done)`:''}${j.withReadings?` · readings for ${j.withReadings}`:''}${n?` · ${n} worksheet${n===1?'':'s'}`:''}${j.fileName?' · '+jesc(j.fileName):''} · deleted ${jesc(fmtStamp(j.deletedAt))} · removed for good ${jesc(fmtDay(j.purgeOn))}</div>
         ${j.migrateNote==='shared'?'<div class="bin-meta warn">Deleted before v1.642: its saved readings stayed with the job of the same number on the list.</div>':''}
         ${j.migrateNote==='older'?'<div class="bin-meta warn">Deleted before v1.642: its saved readings went with the newer copy of this job in the bin.</div>':''}
-        ${j.onList?'<div class="bin-meta warn">This job number is on the list now. Restore swaps them: the job on the list goes to the bin with its own readings and certificates, and can be swapped back.</div>':''}
+        ${j.onList?'<div class="bin-meta warn">This job number is on the list now. Restore swaps them: the job on the list goes to the bin with its own readings and worksheet PDFs, and can be swapped back.</div>':''}
       </div>
       <div class="bin-ctl">
         <button class="cbtn" type="button" data-binjob="${jesc(j.id)}">${j.onList?'Swap in':'Restore'}</button>
@@ -1589,7 +1589,7 @@ async function binHtml(){
   return `<div class="binbox">
     <button class="jfold binfold" type="button" id="binToggle" aria-expanded="true">
       <span class="jf-chev" aria-hidden="true">▾</span> 🗑 Bin — ${what} <span class="jf-act">Hide</span></button>
-    <div class="bin-note">Deleted jobs and certificates are kept here for ${days} days, then removed for good. A certificate number stays reserved for good — also after the certificate is removed from the bin; it is never given to another unit.</div>
+    <div class="bin-note">Deleted jobs and worksheets are kept here for ${days} days, then removed for good. A worksheet number stays reserved for good — also after the worksheet PDF is removed from the bin; it is never given to another unit.</div>
     ${jobRows}${certRows}
   </div>`;
 }
@@ -1600,7 +1600,7 @@ function bindBin(){
   dayPanel.querySelectorAll('[data-bincert]').forEach(b=>b.addEventListener('click', async ()=>{
     try{
       const rec = await LabCalCerts.untrash(Number(b.getAttribute('data-bincert')));
-      jobToast = {text:`Certificate ${rec.certRef || rec.filename} is back${rec.jobRef?' on job '+rec.jobRef:''}${rec.superseded?' (a newer certificate for this unit exists, so it is marked superseded)':''}.`};
+      jobToast = {text:`Worksheet ${rec.certRef || rec.filename} is back${rec.jobRef?' on job '+rec.jobRef:''}${rec.superseded?' (a newer worksheet for this unit exists, so it is marked superseded)':''}.`};
     }catch(e){ jobToast = {text:'Could not restore: '+(e&&e.message?e.message:e), bad:true}; }
     renderCalibrationPage();
   }));
@@ -1626,16 +1626,16 @@ async function restoreBinnedJob(id){
   if(entry.onList){
     const onList = LabCalJobsheet.jobByRef(entry.key);
     const p = onList ? LabCalJobsheet.progressOf(LabCalJobsheet.jobSnapshot(entry.key)) : {total:0, done:0};
-    try{ swapCerts = await liveCertsOfJob(onList); }catch(e){ console.warn('Certificates of the job on the list could not be read:', e); }
+    try{ swapCerts = await liveCertsOfJob(onList); }catch(e){ console.warn('Worksheets of the job on the list could not be read:', e); }
     const unsaved = swapCerts.filter(r=>LabCalCerts.isUnsaved && LabCalCerts.isUnsaved(r)).length;
     const lines = [
-      `Job ${entry.callNumber || entry.key} is on the list now (${p.total} unit${p.total===1?'':'s'}${p.done?`, ${p.done} done`:''}${swapCerts.length?`, ${swapCerts.length} certificate${swapCerts.length===1?'':'s'}`:''}).`,
+      `Job ${entry.callNumber || entry.key} is on the list now (${p.total} unit${p.total===1?'':'s'}${p.done?`, ${p.done} done`:''}${swapCerts.length?`, ${swapCerts.length} worksheet${swapCerts.length===1?'':'s'}`:''}).`,
       '',
       `Swap it with the copy in the bin (deleted ${fmtStamp(entry.deletedAt)}, ${entry.units} unit${entry.units===1?'':'s'}${entry.withReadings?`, readings for ${entry.withReadings}`:''})?`,
       '',
-      'The job on the list goes to the bin with its readings and certificates — it can be swapped back the same way.'
+      'The job on the list goes to the bin with its readings and worksheet PDFs — it can be swapped back the same way.'
     ];
-    if(unsaved) lines.push('', `⚠ ${unsaved} of its certificates ${unsaved===1?'has':'have'} NOT been saved or shared yet.`);
+    if(unsaved) lines.push('', `⚠ ${unsaved} of its worksheets ${unsaved===1?'has':'have'} NOT been saved or shared yet.`);
     if(!confirm(lines.join('\n'))) return;
     if(!window.LabCalPin){ alert('The PIN pad (labcal_pin.js) did not load, so the jobs cannot be swapped. Reload LabCal while online.'); return; }
     if(!await LabCalPin.ask({ title: 'Swap job ' + (entry.callNumber || ''), message: 'Enter the 4-digit PIN to swap the job on the list with the copy in the bin.' })) return;
@@ -1644,7 +1644,7 @@ async function restoreBinnedJob(id){
   let certNote = '';
   if(res.swapped && swapCerts.length){
     try{ await LabCalCerts.trash(swapCerts.map(r=>r.id), {binnedWith: res.swapped.id}); }
-    catch(e){ certNote = ' The certificates of the job that went to the bin could not be moved: ' + (e&&e.message?e.message:e); }
+    catch(e){ certNote = ' The worksheets of the job that went to the bin could not be moved: ' + (e&&e.message?e.message:e); }
   }
   if(!res.ok){
     jobToast = {text: res.reason==='storage' ? (res.message || 'Storage is full — the job could not be restored.') + (res.swapped ? ' The job that was on the list is in the bin.' : '') + certNote
@@ -1652,11 +1652,11 @@ async function restoreBinnedJob(id){
     renderCalibrationPage(); return;
   }
   let n = 0;
-  try{ if(window.LabCalCerts && LabCalCerts.supported()) n = await LabCalCerts.untrashWith(id); }catch(e){ console.warn('Certificates not restored with the job:', e); }
+  try{ if(window.LabCalCerts && LabCalCerts.supported()) n = await LabCalCerts.untrashWith(id); }catch(e){ console.warn('Worksheets not restored with the job:', e); }
   LabCalJobsheet.setActiveJob(res.key);
   viewMode = 'job'; certJobFilter = null; jobFilter = '';
   jobToast = {text: (res.swapped ? 'Jobs swapped: the copy from the bin is back' : 'Job restored from the bin') +
-    `${n?` with ${n} certificate${n===1?'':'s'}`:''}.` + (res.swapped ? ' The job that was on the list is now in the bin.' : '') + certNote, bad: !!certNote};
+    `${n?` with ${n} worksheet${n===1?'':'s'}`:''}.` + (res.swapped ? ' The job that was on the list is now in the bin.' : '') + certNote, bad: !!certNote};
   renderCalibrationPage();
 }
 // v1.642: Delete for good — one bin entry now, PIN. Its certificates stay in
@@ -1664,7 +1664,7 @@ async function restoreBinnedJob(id){
 async function purgeBinnedJob(id){
   const entry = LabCalJobsheet.binnedJobs().filter(j=>j.id===id)[0];
   if(!entry) return;
-  if(!confirm(`Delete job ${entry.callNumber || entry.key} from the bin for good?\n\nIts saved readings and ticks${entry.withReadings?` (readings for ${entry.withReadings} unit${entry.withReadings===1?'':'s'})`:''} are removed and cannot be restored.\nIts certificates stay in the bin for their own 30 days; their numbers stay reserved.`)) return;
+  if(!confirm(`Delete job ${entry.callNumber || entry.key} from the bin for good?\n\nIts saved readings and ticks${entry.withReadings?` (readings for ${entry.withReadings} unit${entry.withReadings===1?'':'s'})`:''} are removed and cannot be restored.\nIts worksheets stay in the bin for their own 30 days; their numbers stay reserved.`)) return;
   if(!window.LabCalPin){ alert('The PIN pad (labcal_pin.js) did not load. Reload LabCal while online.'); return; }
   if(!await LabCalPin.ask({ title: 'Delete for good ' + (entry.callNumber || ''), message: 'Enter the 4-digit PIN to remove this job from the bin for good.' })) return;
   LabCalJobsheet.purgeBinEntry(id);
@@ -1728,7 +1728,7 @@ function bindDayView(){
     const f=document.getElementById('newJobForm');
     if(f && !f.classList.contains('open')) return;
     const ref=document.getElementById('newJobRef').value.trim();
-    if(!ref){ jobToast={text:'Give the job a reference (the ENQ number) so certificates can be grouped by it.',bad:true}; renderCalibrationPage(); return; }
+    if(!ref){ jobToast={text:'Give the job a reference (the ENQ number) so worksheets can be grouped by it.',bad:true}; renderCalibrationPage(); return; }
     LabCalJobsheet.createJob({callNumber:ref, customer:document.getElementById('newJobCust').value.trim(), day:document.getElementById('newJobDay').value||selDay});
     viewMode='job'; jobFilter=''; jobToast={text:`Job ${ref} started.`};
     renderCalibrationPage();
@@ -1837,8 +1837,8 @@ async function loadJobCerts(){
   };
   const js = LabCalJobsheet.current();
   if(!js){ publish(); return; }
-  if(!window.LabCalCerts){ note = 'labcal_certs.js did not load on this device, so certificates cannot be shown.'; publish(); return; }
-  if(!LabCalCerts.supported()){ note = 'This browser will not store certificates, so none can be shown here. Private browsing does this.'; publish(); return; }
+  if(!window.LabCalCerts){ note = 'labcal_certs.js did not load on this device, so worksheets cannot be shown.'; publish(); return; }
+  if(!LabCalCerts.supported()){ note = 'This browser will not store worksheets, so none can be shown here. Private browsing does this.'; publish(); return; }
   try{
     // v1.609: one read of the store (was one full read per day on file)
     let all;
@@ -1910,7 +1910,7 @@ async function loadJobCerts(){
     other.sort((a,b)=>a.savedAt<b.savedAt?1:-1);
     publish();
   }catch(e){
-    note = 'Certificates could not be read: ' + (e && e.message ? e.message : e);
+    note = 'Worksheets could not be read: ' + (e && e.message ? e.message : e);
     publish();
   }
 }
@@ -1997,7 +1997,7 @@ function askLoadDay(day){
   box.innerHTML = `<div class="lday" role="dialog" aria-modal="true" aria-labelledby="ldayT">
       <h3 id="ldayT">Load the job sheet for ${jesc(longDay(day))}?</h3>
       <p class="lday-warn">⚠ This is not today. Today is ${jesc(longDay(today))}. The job will be on the calendar on ${jesc(shortDay(day))}${future ? ' (a day still to come)' : ' (a day already gone)'}.</p>
-      <p class="lday-note">Certificates are always dated on the day the unit is actually calibrated, whatever day the job is on.</p>
+      <p class="lday-note">Worksheets are always dated on the day the unit is actually calibrated, whatever day the job is on.</p>
       <div class="lday-acts">
         <button class="jbtn" type="button" id="ldayPicked">Load for ${jesc(shortDay(day))}</button>
         <button class="jbtn ghost" type="button" id="ldayToday">Load for today</button>
@@ -2016,7 +2016,7 @@ function plannedDayHtml(js){
   if(day === today) return '';
   return `<div class="lday-bar" id="plannedDayBar">
       <div><b>⚠ This job is on ${jesc(longDay(day))} — today is ${jesc(longDay(today))}.</b>
-      <span>Certificates made today are dated today (${jesc(shortDay(today))}).</span></div>
+      <span>Worksheet PDFs made today are dated today (${jesc(shortDay(today))}).</span></div>
       <button class="jbtn mini" type="button" id="moveJobToday">Move job to today</button>
     </div>`;
 }
@@ -2092,7 +2092,7 @@ function bindBackupNudge(js){
     const label = btn.textContent;
     btn.disabled = true; btn.textContent = 'Packing…';
     try{
-      const pack = await LabCalBackup.build({ appVersion: 'v1.647' });
+      const pack = await LabCalBackup.build({ appVersion: 'v1.649' });
       const blob = LabCalBackup.toBlob(pack);
       if(blob.size > LabCalBackup.SIZE_WARN_BYTES &&
          !confirm('This backup is larger than expected ('+Math.round(blob.size/1024)+' KB).\n\nVery large files can hang the Files app when it tries to preview them. Save it anyway?')) return;
@@ -2133,7 +2133,7 @@ function bindJobBar(){
     const ref = document.getElementById('newJobRef').value.trim();
     const cust = document.getElementById('newJobCust').value.trim();
     const day = document.getElementById('newJobDay').value;
-    if(!ref){ jobToast={text:'Give the job a reference (the ENQ number) so certificates can be grouped by it.',bad:true}; renderJobPanel(); return; }
+    if(!ref){ jobToast={text:'Give the job a reference (the ENQ number) so worksheets can be grouped by it.',bad:true}; renderJobPanel(); return; }
     if(form) form.classList.remove('open');
     LabCalJobsheet.createJob({callNumber:ref, customer:cust, day});
     jobToast={text:`Job ${ref} started. Add units, or load its jobsheet.`};
@@ -2160,8 +2160,8 @@ function packReviewHtml(r){
     <div class="packreview" id="packReview">
       <div class="pr-head"><b>Before saving the job pack — ${jesc(r.ref)}</b>
         <span>${r.block
-          ? 'The job pack cannot be saved yet: a certificate in it no longer matches its unit.'
-          : `${r.certificates} certificate${r.certificates===1?'':'s'} will go in the pack. Check the points below; the pack can still be saved.`}</span></div>
+          ? 'The job pack cannot be saved yet: a worksheet in it no longer matches its unit.'
+          : `${r.certificates} worksheet${r.certificates===1?'':'s'} will go in the pack. Check the points below; the pack can still be saved.`}</span></div>
       ${items}
       <div class="pr-btns">
         ${r.block ? '' : '<button class="jbtn" type="button" id="packReviewGo">Save job pack anyway</button>'}
@@ -2182,7 +2182,7 @@ function bulkLocHtml(live, js){
     return `<label class="bl-row${on?' on':''}${d.done?' locked':''}">
       <input type="checkbox" data-bl="${i}"${on?' checked':''}${d.done?' disabled':''}>
       <span class="bl-u"><b>${jesc(d.model || '')}</b> · ${jesc(d.serial || 'no serial')}
-        ${d.done?'<span class="bl-tag">certified — change it on its worksheet (revised certificate)</span>':''}
+        ${d.done?'<span class="bl-tag">completed — change it on its worksheet (revised worksheet PDF)</span>':''}
         ${d.notRequired?'<span class="bl-tag">not required</span>':''}</span>
       <span class="bl-loc">${jesc(d.location || '—')}</span>
     </label>`;
@@ -2505,7 +2505,7 @@ function renderJobPanel(){
   // the neutral word rather than guessing (the module self-check reports the
   // missing module separately).
   const doneWord = (d) => {
-    if(!(window.LabCalVectorPdf && LabCalVectorPdf.isVerificationRef)) return 'certified';
+    if(!(window.LabCalVectorPdf && LabCalVectorPdf.isVerificationRef)) return 'completed';
     return LabCalVectorPdf.isVerificationRef(d.certRef) ? 'verified' : 'calibrated';
   };
 
@@ -2584,16 +2584,16 @@ function renderJobPanel(){
     const whyText = d.sheetWhy==='learned' ? 'remembered' : (d.sheetWhy==='rule' ? 'matched' : '');
     return `
     <div class="jdev${d.done?' done':''}${needsReissue(d)?' reissue':''}${d.notRequired&&!d.done?' notreq':''}${seqBadge[i]?' seq':''}" data-serial="${jesc(String(d.serial||'').toUpperCase().replace(/[^A-Z0-9]/g,''))}">
-      ${seqBadge[i] ? `<div class="jdev-seq" title="Certificate ${jesc(seqBadge[i].ref)}">${jesc(seqBadge[i].digits)}</div>` : ''}
+      ${seqBadge[i] ? `<div class="jdev-seq" title="Worksheet ${jesc(seqBadge[i].ref)}">${jesc(seqBadge[i].digits)}</div>` : ''}
       <div class="jdev-main">
         <div class="jdev-model">${d.done&&!seqBadge[i]?'<span class="tick">✓</span>':''}${jesc(d.model||d.equipment||'(no model)')}${
-          needsReissue(d) ? '<span class="jdev-tag reissue" title="Changed after its certificate was made — open it and Generate PDF for the revised certificate">re-issue needed</span>' :
+          needsReissue(d) ? '<span class="jdev-tag reissue" title="Changed after its worksheet PDF was made — open it and Generate PDF for the revised worksheet PDF">re-issue needed</span>' :
           d.done ? '<span class="jdev-tag donetag">'+jesc(doneWord(d))+'</span>'
             + (d.carriedOver ? '<span class="jdev-tag earlier">'+jesc(shortDay(d.doneAt))+'</span>' : '') :
           (d.duplicateOf && !d.done ? '<span class="jdev-tag notreq">duplicate</span>' :
           (d.notRequired && !d.done ? '<span class="jdev-tag notreq">not required</span>' :
           (!d.done && LabCalJobsheet.isStarted(js.callNumber, d) ? '<span class="jdev-tag started">started</span>' : '')))
-        }${certLockOn() && d.done && d.reopen && !needsReissue(d) ? '<span class="jdev-tag reissue" title="Reopened with the PIN — Generate PDF makes the revised certificate">reopened</span>' : ''}${d.duplicateCopies ? `<span class="jdev-tag dup" title="The jobsheet lists this serial ${d.duplicateCopies+1} times. It is counted once.">listed ${d.duplicateCopies+1}\u00d7 on jobsheet</span>` : ''}${d.addedManually ? '<span class="jdev-tag added">added on site</span>' : ''}${
+        }${certLockOn() && d.done && d.reopen && !needsReissue(d) ? '<span class="jdev-tag reissue" title="Reopened with the PIN — Generate PDF makes the revised worksheet PDF">reopened</span>' : ''}${d.duplicateCopies ? `<span class="jdev-tag dup" title="The jobsheet lists this serial ${d.duplicateCopies+1} times. It is counted once.">listed ${d.duplicateCopies+1}\u00d7 on jobsheet</span>` : ''}${d.addedManually ? '<span class="jdev-tag added">added on site</span>' : ''}${
           d.edited ? `<span class="jdev-tag edited" title="${jesc((d.editedFields||[]).join(', '))}${d.editedAt?' · '+jesc(shortDay(d.editedAt)):''}">edited</span>` : ''
         }</div>
         <div class="jdev-meta">${jesc(d.serial||'no serial')}${d.location?' · '+jesc(d.location):''}${d.done?certMetaFor(d):''}${d.done&&d.doneAt?' · '+jesc(shortDay(d.doneAt)):''}${d.notRequired&&!d.done&&d.notRequiredReason?' · '+jesc(d.notRequiredReason):''}${
@@ -2605,8 +2605,8 @@ function renderJobPanel(){
         ${d.notRequired && !d.done ? '' : `<select data-route="${i}" class="${d.sheet?'':'ask'}">${sheetOptions(d.sheet)}</select>`}
         ${d.notRequired && !d.done
           ? `<button class="jbtn ghost mini" type="button" data-restore="${i}">Put back</button>`
-          : `<button class="jbtn" type="button" data-open="${i}" ${(!d.sheet||blocked)?'disabled':''}>${needsReissue(d)?'Re-issue':(d.done?(certLockOn()?(d.reopen?'Re-issue':'Certificate'):'Reopen'):'Open')}</button>
-             ${certLockOn() && LabCalJobsheet.isCertLocked && LabCalJobsheet.isCertLocked(d) ? `<button class="jbtn ghost mini" type="button" data-reissue="${i}" ${(!d.sheet||blocked)?'disabled':''} title="Correct a certified unit — PIN, then a revised certificate">Re-issue</button>` : ''}
+          : `<button class="jbtn" type="button" data-open="${i}" ${(!d.sheet||blocked)?'disabled':''}>${needsReissue(d)?'Re-issue':(d.done?(certLockOn()?(d.reopen?'Re-issue':'Worksheet PDF'):'Reopen'):'Open')}</button>
+             ${certLockOn() && LabCalJobsheet.isCertLocked && LabCalJobsheet.isCertLocked(d) ? `<button class="jbtn ghost mini" type="button" data-reissue="${i}" ${(!d.sheet||blocked)?'disabled':''} title="Correct a completed unit — PIN, then a revised worksheet PDF">Re-issue</button>` : ''}
              ${d.done ? '' : `<button class="jbtn cross mini" type="button" data-skip="${i}" title="Not required — not on site, or customer declined">✕</button>`}`}
         ${d.done ? '' : `<button class="jbtn ghost mini" type="button" data-edit="${i}" title="Correct the serial number or location">Edit</button>`}
         ${d.duplicateCopies ? `<button class="jbtn ghost mini" type="button" data-split="${i}" title="These are two different units that happen to share a serial number">Two units</button>` : ''}
@@ -2634,7 +2634,7 @@ function renderJobPanel(){
           // blank row that looks like the page is broken.
           if(d.done && !certLoadNote){
             return `<div class="unitcerts"><span class="ucert missing">
-              <span class="uc-name">${jesc(d.certRef || 'certificate')} not on file for this unit</span>
+              <span class="uc-name">${jesc(d.certRef || 'worksheet')} not on file for this unit</span>
               ${copyCertBtn({certRef:d.certRef})}
               <button class="cbtn mini" type="button" data-find="${i}">Find…</button>
             </span></div>`
@@ -2657,7 +2657,7 @@ function renderJobPanel(){
             ${copyCertBtn(c)}
             <button class="cbtn mini" type="button" data-cview="${c.id}">View</button>
             ${c.voidedAt ? '' : `<button class="cbtn mini" type="button" data-cshare="${c.id}">Share</button>`}
-            ${canVoid(c) ? `<button class="cbtn mini danger" type="button" data-cvoid="${c.id}" title="Void this certificate — PIN and a reason; it stays on record">Void</button>` : ''}
+            ${canVoid(c) ? `<button class="cbtn mini danger" type="button" data-cvoid="${c.id}" title="Void this worksheet — PIN and a reason; it stays on record">Void</button>` : ''}
           </span>`).join('')
           + (earlier.length ? `<button class="cbtn mini" type="button" data-earlier="${serialKeyOf(d.serial)}">${showAll?'Hide':'+'+earlier.length} earlier</button>` : '')
           + `</div>`;
@@ -2719,7 +2719,7 @@ function renderJobPanel(){
     const nDone = live.filter(d=>d.done).length, nNotReq = settledN - nDone;
     const what = [nDone ? `${nDone} done` : '', nNotReq ? `${nNotReq} not required` : ''].filter(Boolean).join(' · ');
     const certLine = rangeText || gaps.length
-      ? `<div class="jcertline">${rangeText ? `Certificates <b>${jesc(rangeText)}</b>` : ''}${
+      ? `<div class="jcertline">${rangeText ? `Worksheets <b>${jesc(rangeText)}</b>` : ''}${
           gaps.length ? ` <span class="gap">· number${gaps.length===1?'':'s'} ${gaps.map(jesc).join(', ')} not on this job</span>` : (rangeText && doneIdx.length > 1 ? ' <span class="nogap">· no gaps</span>' : '')
         }</div>`
       : '';
@@ -2728,7 +2728,7 @@ function renderJobPanel(){
     const doneLive = live.filter(d=>d.done);
     const noCert = certLoadNote ? 0 : doneLive.filter(d=>!(jobCerts[serialKeyOf(d.serial)]||[]).length).length;
     const unsaved = doneLive.filter(d=>(jobCerts[serialKeyOf(d.serial)]||[]).some(c=>LabCalCerts.isUnsaved && LabCalCerts.isUnsaved(c))).length;
-    const warn = [noCert ? `${noCert} certificate${noCert===1?'':'s'} not on file` : '', unsaved ? `${unsaved} not saved yet` : ''].filter(Boolean).join(' · ');
+    const warn = [noCert ? `${noCert} worksheet${noCert===1?'':'s'} not on file` : '', unsaved ? `${unsaved} not saved yet` : ''].filter(Boolean).join(' · ');
     const bar = !settledN ? '' : (openN === 0
       ? `<div class="jfold all">✓ Every unit is settled — ${what}</div>`
       : `<button class="jfold" type="button" id="jobDoneFold" aria-expanded="${doneOpen?'true':'false'}">
@@ -2792,7 +2792,7 @@ function renderJobPanel(){
           <div class="jc-btns">${copyCertBtn(cur || {certRef: ref})}${cur ? `<button class="cbtn mini" type="button" data-cview="${cur.id}">View</button>` : ''}${
             !certLockOn() || !d.sheet ? '' : (d.reopen
               ? `<button class="jbtn mini" type="button" data-open="${i}" ${blocked?'disabled':''}>Continue re-issue</button>`
-              : `<button class="jbtn ghost mini" type="button" data-reissue="${i}" ${blocked?'disabled':''} title="Correct a certified unit — PIN, then a revised certificate">Re-issue</button>`)}</div>`;
+              : `<button class="jbtn ghost mini" type="button" data-reissue="${i}" ${blocked?'disabled':''} title="Correct a completed unit — PIN, then a revised worksheet PDF">Re-issue</button>`)}</div>`;
       } else {
         const word = st==='reissue' ? 'Re-issue' : (st==='started' ? 'Continue' : 'Open worksheet');
         foot = `${st==='started' ? `<div class="jc-stage" data-live-job="${jesc(js.callNumber||'')}" data-live-serial="${jesc(d.serial||'')}">Started — readings entered</div>` : ''}
@@ -2842,7 +2842,7 @@ function renderJobPanel(){
       <div class="job-actions">
         <!-- v1.628 (Radek): "Started at" removed — the iPad time field was unreliable and Live probes
              now starts its time line from the first time entered today. Stored start times are kept, unused. -->
-        <button class="jbtn" type="button" id="jobPackBtn" title="One ZIP for the whole job: every current certificate, the merged PDF with summary, and a checklist of which file belongs to which unit">Save job pack</button>
+        <button class="jbtn" type="button" id="jobPackBtn" title="One ZIP for the whole job: every current worksheet, the merged PDF with summary, and a checklist of which file belongs to which unit">Save job pack</button>
         <!-- v1.592 (Radek): the other job actions behind More…, like the worksheets -->
         <span class="jmore-wrap">
           <button class="jbtn ghost" type="button" id="jobMoreBtn" aria-haspopup="true" aria-expanded="false" aria-controls="jobMoreMenu">More…</button>
@@ -2850,16 +2850,16 @@ function renderJobPanel(){
             <div class="jmore-g">
               <button class="jbtn ghost" type="button" id="jobMergeBtn">Merge job &amp; share</button>
               <button class="jbtn ghost" type="button" id="jobSummaryBtn">Job summary PDF</button>
-              <button class="jbtn ghost" type="button" id="jobCopyListBtn" title="Copy every unit as text: number. model | serial | certificate | location">Copy list</button>
+              <button class="jbtn ghost" type="button" id="jobCopyListBtn" title="Copy every unit as text: number. model | serial | worksheet no | location">Copy list</button>
               ${jobSheetInfo ? `<button class="jbtn ghost" type="button" id="jobSheetBtn" title="${jesc(jobSheetInfo.fileName)}">Job sheet</button>` : ''}
             </div>
             <div class="jmore-g">
-              <button class="jbtn ghost" type="button" id="jobCheckBtn" title="Pick certificate PDFs or a job pack from Files and check them against LabCal">Check certificates</button>
-              <button class="jbtn ghost" type="button" id="jobCombineBtn" title="Two engineers on one job: add your colleague's job pack to this iPad's certificates — one pack for the office">Combine packs…</button>
+              <button class="jbtn ghost" type="button" id="jobCheckBtn" title="Pick worksheet PDFs or a job pack from Files and check them against LabCal">Check worksheets</button>
+              <button class="jbtn ghost" type="button" id="jobCombineBtn" title="Two engineers on one job: add your colleague's job pack to this iPad's worksheet PDFs — one pack for the office">Combine packs…</button>
               <button class="jbtn ghost" type="button" id="jobReplaceBtn">Replace jobsheet</button>
             </div>
             <div class="jmore-g">
-              <button class="jbtn ghost danger" type="button" id="jobDeleteBtn" title="Move this job (and its certificates) to the bin — restore within 30 days — PIN needed">Delete job</button>
+              <button class="jbtn ghost danger" type="button" id="jobDeleteBtn" title="Move this job (and its worksheet PDFs) to the bin — restore within 30 days — PIN needed">Delete job</button>
             </div>
           </div>
         </span>
@@ -2898,7 +2898,7 @@ function renderJobPanel(){
     ${certLoadNote ? `<div class="certnote">${jesc(certLoadNote)}</div>` : ''}
     ${jobCertsOther.length ? `
     <div class="othercerts">
-      <h5>Other certificates for this job — ${jobCertsOther.length}</h5>
+      <h5>Other worksheets for this job — ${jobCertsOther.length}</h5>
       <div class="unitcerts">${jobCertsOther.map(c=>`
         <span class="ucert${c.voidedAt?' void':(c.superseded?' sup':'')}${c.summaryTone&&!c.voidedAt?' tone-'+c.summaryTone:''}">
           <span class="uc-name">${jesc(c.summary || c.certRef || c.filename)}</span>
@@ -2907,7 +2907,7 @@ function renderJobPanel(){
           ${LabCalCerts.isUnsaved && LabCalCerts.isUnsaved(c)?'<span class="unsaved-tag" title="Not yet saved or shared">not saved</span>':''}
           <button class="cbtn mini" type="button" data-cview="${c.id}">View</button>
           ${c.voidedAt ? '' : `<button class="cbtn mini" type="button" data-cshare="${c.id}">Share</button>`}
-          ${canVoid(c) ? `<button class="cbtn mini danger" type="button" data-cvoid="${c.id}" title="Void this certificate — PIN and a reason; it stays on record">Void</button>` : ''}
+          ${canVoid(c) ? `<button class="cbtn mini danger" type="button" data-cvoid="${c.id}" title="Void this worksheet — PIN and a reason; it stays on record">Void</button>` : ''}
         </span>`).join('')}</div>
     </div>` : ''}
     ${routingFooter()}`;
@@ -2971,7 +2971,7 @@ function renderJobPanel(){
       const S = LabCalJobsheet.SHEETS[d.sheet];
       if(!S) return;
       if(!window.LabCalPin){ alert('The PIN pad (labcal_pin.js) did not load, so the unit cannot be reopened. Reload LabCal while online.'); return; }
-      const ok = await LabCalPin.ask({ title: 'Re-issue ' + (d.serial || d.model || ''), message: 'Certificate ' + (d.certRef || '') + ' was made for this unit. Enter the 4-digit PIN to reopen its worksheet — Generate PDF then makes the revised certificate.' });
+      const ok = await LabCalPin.ask({ title: 'Re-issue ' + (d.serial || d.model || ''), message: 'Worksheet ' + (d.certRef || '') + ' was made for this unit. Enter the 4-digit PIN to reopen its worksheet — Generate PDF then makes the revised worksheet PDF.' });
       if(!ok) return;
       if(!confirmTakeOver(js0.callNumber, d.serial)) return;
       if(!LabCalJobsheet.reopenUnit(js0.callNumber, d.serial, d.uid)){ jobToast = {text:'This unit could not be reopened.', bad:true}; renderJobPanel(); return; }
@@ -3117,7 +3117,7 @@ function renderJobPanel(){
       // worksheet, where any change asks for a revised certificate.
       if(before && before.done){
         editingIdx = null;
-        jobToast = {text:`${before.serial || before.model} already has a certificate — tap ${(LabCalJobsheet.needsReissue && LabCalJobsheet.needsReissue(before))?'Re-issue':'Reopen'}, correct it on the worksheet and Generate PDF (revised certificate).`, bad:true};
+        jobToast = {text:`${before.serial || before.model} already has a worksheet PDF — tap ${(LabCalJobsheet.needsReissue && LabCalJobsheet.needsReissue(before))?'Re-issue':'Reopen'}, correct it on the worksheet and Generate PDF (revised worksheet PDF).`, bad:true};
         renderJobPanel();
         return;
       }
@@ -3171,9 +3171,9 @@ function renderJobPanel(){
       try{
         await LabCalCerts.refile(id, { serial: d2.serial, jobRef: js2.callNumber || '', sheet: d2.sheet || '', unitUid: d2.uid || '' });
         findingIdx = null;
-        jobToast = {text:`Certificate filed against ${d2.serial || d2.model}.`};
+        jobToast = {text:`Worksheet filed against ${d2.serial || d2.model}.`};
       }catch(e){
-        jobToast = {text:'Could not re-file that certificate: '+(e&&e.message?e.message:e), bad:true};
+        jobToast = {text:'Could not re-file that worksheet: '+(e&&e.message?e.message:e), bad:true};
       }
       await loadJobCerts();
       renderJobPanel();
@@ -3219,7 +3219,7 @@ function renderJobPanel(){
         const pack = await LabCalJobPack.buildJobPack(ref, (n,t)=>{ const bb=document.getElementById('jobPackBtn'); if(bb) bb.textContent = `Packing ${n}/${t}…`; });
         const missing = pack.units.filter(u=>u.status==='calibrated'||u.status==='verified').filter(u=>!u.certificate).length;
         if(window.LabCalSave) await LabCalSave.deliver(pack.blob, pack.name, {certIds: pack.ids});
-        jobToast = {text:`Job pack ready — ${pack.count} certificate${pack.count===1?'':'s'}${pack.jobsheet?' + jobsheet':' (no jobsheet PDF kept for this job)'}${missing?` · ⚠ ${missing} finished unit${missing===1?' has':'s have'} no certificate on this iPad`:''}. Save it to the job's folder in Files.`, bad: !!missing};
+        jobToast = {text:`Job pack ready — ${pack.count} worksheet${pack.count===1?'':'s'}${pack.jobsheet?' + jobsheet':' (no jobsheet PDF kept for this job)'}${missing?` · ⚠ ${missing} finished unit${missing===1?' has':'s have'} no worksheet on this iPad`:''}. Save it to the job's folder in Files.`, bad: !!missing};
       }catch(err){
         jobToast = {text:'Could not build the job pack: '+(err&&err.message?err.message:err), bad:true};
       }finally{
@@ -3274,10 +3274,10 @@ function renderJobPanel(){
           cover = null;   // only on the first day's file
           break;          // certificates for a job are merged per day
         }
-        if(!merged){ jobToast={text:'No certificates on this job yet.', bad:true}; renderJobPanel(); return; }
+        if(!merged){ jobToast={text:'No worksheets on this job yet.', bad:true}; renderJobPanel(); return; }
         const name = LabCalCerts.mergedFileName(LabCalCerts.todayIso(), ref);
         if(window.LabCalSave) await LabCalSave.deliver(merged.blob, name, {certIds: merged.ids||[]});
-        jobToast = {text:`Merged ${merged.count} certificate${merged.count===1?'':'s'}${merged.cover?' behind the job summary':''}.`};
+        jobToast = {text:`Merged ${merged.count} worksheet${merged.count===1?'':'s'}${merged.cover?' behind the job summary':''}.`};
       }catch(err){
         jobToast = {text:'Could not merge: '+(err&&err.message?err.message:err), bad:true};
       }finally{
@@ -3464,7 +3464,7 @@ function fmtDay(day){
 async function renderCertPanel(){
   if(!certPanel || !window.LabCalCerts) return;
   if(!LabCalCerts.supported()){
-    setHtml(certPanel, '<div class="job-head"><div><p class="job-title">Certificate list unavailable</p><div class="cert-sub">This browser will not let LabCal keep a list of the day\'s certificates. Everything else works normally.</div></div></div>');
+    setHtml(certPanel, '<div class="job-head"><div><p class="job-title">Worksheet list unavailable</p><div class="cert-sub">This browser will not let LabCal keep a list of the day\'s worksheet PDFs. Everything else works normally.</div></div></div>');
     certPanel.className = 'certs empty';
     return;
   }
@@ -3481,7 +3481,7 @@ async function renderCertPanel(){
     allDays = await LabCalCerts.days();
     if(LabCalCerts.unsaved) unsavedAll = await LabCalCerts.unsaved();
   }catch(e){
-    setHtml(certPanel, '<div class="job-head"><div><p class="job-title">Certificate list unavailable</p><div class="cert-sub">'+jesc(e.message||e)+'</div></div></div>');
+    setHtml(certPanel, '<div class="job-head"><div><p class="job-title">Worksheet list unavailable</p><div class="cert-sub">'+jesc(e.message||e)+'</div></div></div>');
     certPanel.className = 'certs empty';
     return;
   }
@@ -3504,7 +3504,7 @@ async function renderCertPanel(){
     unsavedAll.forEach(c=>{ byDay[c.day] = (byDay[c.day]||0) + 1; });
     const dayBtns = Object.keys(byDay).sort().reverse().map(d=>
       `<button class="cbtn mini" type="button" data-day="${d}">${jesc(fmtDay(d))} · ${byDay[d]}</button>`).join(' ');
-    unsavedAlert = `<div class="unsaved-alert"><b>${unsavedAll.length} certificate${unsavedAll.length===1?' has':'s have'} not been saved or shared yet.</b> The only copy is in this browser. Use Save / Share or Merge job &amp; share. Unsaved certificates are never removed automatically.<div style="margin-top:6px">${dayBtns}</div></div>`;
+    unsavedAlert = `<div class="unsaved-alert"><b>${unsavedAll.length} worksheet${unsavedAll.length===1?' has':'s have'} not been saved or shared yet.</b> The only copy is in this browser. Use Save / Share or Merge job &amp; share. Unsaved worksheets are never removed automatically.<div style="margin-top:6px">${dayBtns}</div></div>`;
   }
   const dayBar = unsavedAlert + `
     <div class="certbar">
@@ -3513,7 +3513,7 @@ async function renderCertPanel(){
         <input type="date" id="certDayInput" value="${day}" max="${LabCalCerts.todayIso()}">
       </label>
       ${day !== LabCalCerts.todayIso() ? '<button class="cbtn mini" type="button" id="certTodayBtn">Today</button>' : ''}
-      <span class="certcount">${totalToday} certificate${totalToday===1?'':'s'}${jobsToday.length?` · ${jobsToday.length} job${jobsToday.length===1?'':'s'}`:''}</span>
+      <span class="certcount">${totalToday} worksheet${totalToday===1?'':'s'}${jobsToday.length?` · ${jobsToday.length} job${jobsToday.length===1?'':'s'}`:''}</span>
       <span class="spacer"></span>
       ${quick}
     </div>`;
@@ -3522,7 +3522,7 @@ async function renderCertPanel(){
     setHtml(certPanel, `
       <div class="job-head">
         <div>
-          <p class="job-title">Certificates — ${day===LabCalCerts.todayIso()?'today':jesc(fmtDay(day))} · 0</p>
+          <p class="job-title">Worksheets — ${day===LabCalCerts.todayIso()?'today':jesc(fmtDay(day))} · 0</p>
           <div class="cert-sub">Every PDF you generate appears here, ready to re-open, share again, or merge into one file per job.</div>
         </div>
       </div>
@@ -3547,7 +3547,7 @@ async function renderCertPanel(){
         ${r.serial && r.sheet && !r.voidedAt ? `<button class="cbtn" type="button" data-reopen="${r.id}">Reopen</button>` : ''}
         <button class="cbtn" type="button" data-view="${r.id}">View</button>
         ${r.voidedAt ? '' : `<button class="cbtn" type="button" data-share="${r.id}">Save / Share</button>`}
-        ${canVoid(r) ? `<button class="cbtn danger" type="button" data-void="${r.id}" title="Void this certificate — PIN and a reason; it stays on record">Void</button>` : ''}
+        ${canVoid(r) ? `<button class="cbtn danger" type="button" data-void="${r.id}" title="Void this worksheet — PIN and a reason; it stays on record">Void</button>` : ''}
       </div>
     </div>`;
 
@@ -3560,7 +3560,7 @@ async function renderCertPanel(){
       <div class="jobgrp-head">
         <div>
           <span class="jobgrp-ref">${j.jobRef ? jesc(j.jobRef) : 'No job reference'}</span>
-          <span class="jobgrp-site">${j.site?' · '+jesc(j.site):''} · ${j.count} certificate${j.count===1?'':'s'} · ${LabCalCerts.formatSize(j.bytes)}</span>
+          <span class="jobgrp-site">${j.site?' · '+jesc(j.site):''} · ${j.count} worksheet${j.count===1?'':'s'} · ${LabCalCerts.formatSize(j.bytes)}</span>
         </div>
         <div class="jobgrp-actions">
           <button class="cbtn solid" type="button" data-merge="${jesc(j.jobRef)}">Merge job &amp; share</button>
@@ -3573,16 +3573,16 @@ async function renderCertPanel(){
   const html = `
     <div class="job-head">
       <div>
-        <p class="job-title">Certificates — ${day===LabCalCerts.todayIso()?'today':jesc(fmtDay(day))} · ${list.length}</p>
-        <div class="cert-sub">${list.length} certificate${list.length===1?'':'s'} across ${jobs.length} job${jobs.length===1?'':'s'} · ${LabCalCerts.formatSize(totalBytes)}</div>
+        <p class="job-title">Worksheets — ${day===LabCalCerts.todayIso()?'today':jesc(fmtDay(day))} · ${list.length}</p>
+        <div class="cert-sub">${list.length} worksheet${list.length===1?'':'s'} across ${jobs.length} job${jobs.length===1?'':'s'} · ${LabCalCerts.formatSize(totalBytes)}</div>
       </div>
       <div class="job-actions">
-        <button class="cbtn" type="button" id="certCheckBtn">Check certificates…</button>
+        <button class="cbtn" type="button" id="certCheckBtn">Check worksheets…</button>
       </div>
     </div>
     ${dayBar}
     ${groups}
-    <div class="cert-note"><b>Keep your own copy.</b> This list is a convenience buffer held by the browser, not an archive — iPadOS clears it after about a week away from the site. Save each certificate properly the same day. Ones marked <b>not saved yet</b> have never left this browser.</div>`;
+    <div class="cert-note"><b>Keep your own copy.</b> This list is a convenience buffer held by the browser, not an archive — iPadOS clears it after about a week away from the site. Save each worksheet properly the same day. Ones marked <b>not saved yet</b> have never left this browser.</div>`;
 
   if(setHtml(certPanel, html)) bindCertActions();
   certPanel.className = 'certs';
@@ -3619,11 +3619,11 @@ function bindCertActions(){
     const rec = await LabCalCerts.get(Number(b.getAttribute('data-reopen')));
     if(!rec) return;
     const sheet = LabCalJobsheet.SHEETS[rec.sheet];
-    if(!sheet){ alert('That certificate does not say which worksheet produced it.'); return; }
+    if(!sheet){ alert('That worksheet PDF does not say which worksheet produced it.'); return; }
     // v1.638: reopening a certified unit = Re-issue → PIN first
     if(certLockOn()){
       if(!window.LabCalPin){ alert('The PIN pad (labcal_pin.js) did not load. Reload LabCal while online.'); return; }
-      const ok = await LabCalPin.ask({ title: 'Re-issue ' + (rec.serial || ''), message: 'Enter the 4-digit PIN to reopen this certified unit — Generate PDF then makes the revised certificate.' });
+      const ok = await LabCalPin.ask({ title: 'Re-issue ' + (rec.serial || ''), message: 'Enter the 4-digit PIN to reopen this completed unit — Generate PDF then makes the revised worksheet PDF.' });
       if(!ok) return;
     }
     if(!confirmTakeOver(rec.jobRef, rec.serial)) return;
@@ -3676,7 +3676,7 @@ function bindCertActions(){
       btn.textContent = label;
       if(window.LabCalSave) await LabCalSave.deliver(res.blob, name, {certIds: res.ids||[]});
     }catch(e){
-      alert('Could not merge the certificates.\n\n' + (e && e.message ? e.message : e));
+      alert('Could not merge the worksheets.\n\n' + (e && e.message ? e.message : e));
     }finally{
       btn.disabled = false;
       btn.textContent = label;
@@ -3775,10 +3775,10 @@ function openPdfViewer(title){
 async function viewCertificate(id){
   const box = document.createElement('div');
   box.className = 'pv'; box.id = 'certViewer';
-  box.innerHTML = '<div class="pv-bar"><span class="pv-name">Opening certificate…</span>'
+  box.innerHTML = '<div class="pv-bar"><span class="pv-name">Opening worksheet…</span>'
     + '<button type="button" class="pv-share" disabled>Share</button>'
     + '<button type="button" class="pv-close">Close</button></div>'
-    + '<div class="pv-body"><div class="pv-msg">Opening certificate…</div></div>';
+    + '<div class="pv-body"><div class="pv-msg">Opening worksheet…</div></div>';
   const old = document.getElementById('certViewer'); if(old) old.remove();
   document.body.appendChild(box);
   const prevOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden';
@@ -3790,15 +3790,15 @@ async function viewCertificate(id){
   box.querySelector('.pv-close').addEventListener('click', close);
   const say = t=>{ body.innerHTML = '<div class="pv-msg">' + jesc(t) + '</div>'; };
   let rec = null;
-  try{ rec = await LabCalCerts.get(Number(id)); }catch(e){ console.warn('Certificate read failed', e); }
+  try{ rec = await LabCalCerts.get(Number(id)); }catch(e){ console.warn('Worksheet read failed', e); }
   if(closed) return;
-  if(!rec){ name.textContent = 'Certificate not found'; say('This certificate is no longer stored on this iPad. Reopen the unit and generate it again, or open the copy saved in Files.'); return; }
-  name.textContent = (rec.filename || rec.certRef || 'Certificate') + (rec.voidedAt ? ' — VOIDED' + (rec.voidReason ? ' (' + rec.voidReason + ')' : '') : '');
-  if(!(rec.blob instanceof Blob) || !rec.blob.size){ say('The PDF file of this certificate is not on this iPad (only its record is). Open the copy saved in Files, or generate it again.'); return; }
+  if(!rec){ name.textContent = 'Worksheet not found'; say('This worksheet PDF is no longer stored on this iPad. Reopen the unit and generate it again, or open the copy saved in Files.'); return; }
+  name.textContent = (rec.filename || rec.certRef || 'Worksheet') + (rec.voidedAt ? ' — VOIDED' + (rec.voidReason ? ' (' + rec.voidReason + ')' : '') : '');
+  if(!(rec.blob instanceof Blob) || !rec.blob.size){ say('The PDF file of this worksheet is not on this iPad (only its record is). Open the copy saved in Files, or generate it again.'); return; }
   share.disabled = !window.LabCalSave || !!rec.voidedAt;   // v1.643: a voided certificate is not sent out
   if(rec.voidedAt) share.title = 'Voided — not valid, not shared';
   share.addEventListener('click', async ()=>{ try{ await LabCalSave.deliver(rec.blob, rec.filename, {certIds:[rec.id]}); }catch(e){ console.warn(e); } });
-  if(!window.pdfjsLib){ say('The PDF reader did not load. Use Share to open the certificate in Files, then refresh the offline copy of LabCal.'); return; }
+  if(!window.pdfjsLib){ say('The PDF reader did not load. Use Share to open the worksheet in Files, then refresh the offline copy of LabCal.'); return; }
   try{
     const pdf = await pdfjsLib.getDocument({data: new Uint8Array(await rec.blob.arrayBuffer()), standardFontDataUrl: PDF_FONTS_URL, useSystemFonts: false}).promise;
     if(closed) return;
@@ -3819,7 +3819,7 @@ async function viewCertificate(id){
     }
     box.setAttribute('data-pages', String(pdf.numPages));
   }catch(e){
-    console.warn('Certificate could not be drawn', e);
+    console.warn('Worksheet could not be drawn', e);
     if(!closed) say('This PDF could not be shown here (' + (e && e.message ? e.message : e) + '). Use Share to open it in Files.');
   }
 }
@@ -3837,7 +3837,7 @@ function openCertCheck(){
     inp.value = '';
     if(!files.length) return;
     panel.style.display = 'block';
-    panel.innerHTML = '<p class="job-title">Checking certificates…</p>';
+    panel.innerHTML = '<p class="job-title">Checking worksheets…</p>';
     panel.scrollIntoView({behavior:'smooth', block:'start'});
     try{
       if(!window.LabCalJobPack) throw new Error('labcal_jobpack.js did not load — refresh the offline copy.');
@@ -3871,7 +3871,7 @@ function showCombineIntro(){
   panel.style.display = 'block';
   panel.innerHTML = `<div class="job-head"><div><p class="job-title">Combine job packs</p>
       <div class="cert-sub">Two engineers on one job: pick each engineer's job pack (ZIP) from Files — two or more packs of the SAME job. LabCal makes one combined pack for the office. Nothing on this iPad is changed.</div>
-      <div class="cert-sub">To add this iPad's own certificates instead of its pack file: open the job, then More… → Combine packs….</div></div></div>
+      <div class="cert-sub">To add this iPad's own worksheet PDFs instead of its pack file: open the job, then More… → Combine packs….</div></div></div>
     <div class="job-actions"><button class="cbtn solid" type="button" id="combinePick">Choose job packs…</button><button class="cbtn" type="button" id="combineIntroClose">Close</button></div>`;
   document.getElementById('combinePick').addEventListener('click', ()=>openCombine(''));
   document.getElementById('combineIntroClose').addEventListener('click', ()=>{ panel.style.display = 'none'; panel.innerHTML = ''; });
@@ -3904,13 +3904,13 @@ function openCombine(ownRef){
         try{ ownReview = LabCalJobPack.reviewJobPack ? await LabCalJobPack.reviewJobPack(combineOwnRef) : null; }catch(e){}
         if(ownReview && ownReview.block){
           const it = ownReview.items.find(x=>x.level==='block');
-          throw new Error((it ? it.title + ': ' + it.units.join('; ') : 'A certificate on job ' + combineOwnRef + ' must be re-issued first.'));
+          throw new Error((it ? it.title + ': ' + it.units.join('; ') : 'A worksheet on job ' + combineOwnRef + ' must be re-issued first.'));
         }
         try{
           const own = await LabCalJobPack.buildJobPack(combineOwnRef);
           combineOwnIds = own.ids || [];
           packs.push(await LabCalJobPack.readPack(new File([own.blob], own.name, {type:'application/zip'}), 'This iPad'));
-        }catch(e){ notes.push('This iPad has no certificates for job '+combineOwnRef+' yet — only the picked packs are combined.'); }
+        }catch(e){ notes.push('This iPad has no worksheets for job '+combineOwnRef+' yet — only the picked packs are combined.'); }
       }
       for(const f of files) packs.push(await LabCalJobPack.readPack(f, f.name));
       combinePlan = await LabCalJobPack.planCombine(packs);
@@ -3966,7 +3966,7 @@ function showStrays(msg){
   }).join('');
   panel.style.display = 'block';
   panel.innerHTML = `<div class="job-head"><div><p class="job-title">Stray saved worksheets</p>
-      <div class="cert-sub">Saved worksheets that belong to no unit on this iPad's job lists — usually a serial typed in part or corrected on the worksheet (before v1.605) — and older saves of a unit on a different worksheet than the one it carried on in (e.g. a 19/24 form left behind when the unit was done on SNMD). Removing one deletes only that saved working copy: certificates and job lists are not touched.</div>
+      <div class="cert-sub">Saved worksheets that belong to no unit on this iPad's job lists — usually a serial typed in part or corrected on the worksheet (before v1.605) — and older saves of a unit on a different worksheet than the one it carried on in (e.g. a 19/24 form left behind when the unit was done on SNMD). Removing one deletes only that saved working copy: worksheet PDFs and job lists are not touched.</div>
       ${msg ? `<div class="cert-sub" style="color:#1e7a3c">${jesc(msg)}</div>` : ''}</div></div>
     ${list.length ? rows : '<div class="cert-sub" style="margin:10px 0">Nothing to tidy — every saved worksheet belongs to a unit on a job list.</div>'}
     <div class="job-actions">${list.length>1 ? `<button class="cbtn" type="button" id="straysAll">Remove all ${list.length}</button>` : ''}<button class="cbtn" type="button" id="straysClose">Close</button></div>`;
@@ -3974,12 +3974,12 @@ function showStrays(msg){
   panel.querySelectorAll('[data-strayrm]').forEach(b=>b.addEventListener('click', ()=>{
     const k = b.getAttribute('data-strayrm'), r = list.find(x=>x.key===k);
     if(!r) return;
-    if(!confirm('Remove the saved worksheet for S/N '+(r.serial||'?')+(r.jobRef?' (job '+r.jobRef+')':'')+'?\n\nOnly this saved working copy is deleted. Certificates and job lists are not touched. This cannot be undone.')) return;
+    if(!confirm('Remove the saved worksheet for S/N '+(r.serial||'?')+(r.jobRef?' (job '+r.jobRef+')':'')+'?\n\nOnly this saved working copy is deleted. Worksheet PDFs and job lists are not touched. This cannot be undone.')) return;
     removeKeys([k]);
   }));
   const all = document.getElementById('straysAll');
   if(all) all.addEventListener('click', ()=>{
-    if(!confirm('Remove all '+list.length+' stray saved worksheets?\n\n'+list.map(r=>'• '+(STRAY_SHEETS[r.sheet]||r.sheet)+' S/N '+(r.serial||'?')+(r.jobRef?' (job '+r.jobRef+')':'')).join('\n')+'\n\nCertificates and job lists are not touched. This cannot be undone.')) return;
+    if(!confirm('Remove all '+list.length+' stray saved worksheets?\n\n'+list.map(r=>'• '+(STRAY_SHEETS[r.sheet]||r.sheet)+' S/N '+(r.serial||'?')+(r.jobRef?' (job '+r.jobRef+')':'')).join('\n')+'\n\nWorksheet PDFs and job lists are not touched. This cannot be undone.')) return;
     removeKeys(list.map(r=>r.key));
   });
   document.getElementById('straysClose').addEventListener('click', ()=>{ panel.style.display='none'; panel.innerHTML=''; });
@@ -3990,7 +3990,7 @@ function showStrays(msg){
         const live = (h||[]).filter(x=>!x.deletedAt);
         if(!live.length) return;
         const el = panel.querySelector('[data-straycert="'+(window.CSS&&CSS.escape?CSS.escape(r.key):r.key)+'"]');
-        if(el){ el.style.display=''; el.textContent='A certificate exists for this serial ('+live.length+') — it stays in the register either way.'; }
+        if(el){ el.style.display=''; el.textContent='A worksheet PDF exists for this serial ('+live.length+') — it stays in the register either way.'; }
       }).catch(()=>{});
     });
   }
@@ -4004,19 +4004,19 @@ function renderCombine(msg){
   if(!panel || !pl) return;
   const fmt = iso => { try{ return new Date(iso).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } };
   const packs = pl.packs.map(p=>`<div class="chk-row"><span class="chk-badge packfile">pack</span><span class="chk-file">${jesc(p.label)}</span>
-    <span class="chk-why">${[p.engineer, p.created ? 'made '+fmt(p.created) : '', p.units+' unit'+(p.units===1?'':'s'), p.certificates+' certificate'+(p.certificates===1?'':'s'), p.combined?'already combined':''].filter(Boolean).map(jesc).join(' · ')}</span></div>`).join('');
+    <span class="chk-why">${[p.engineer, p.created ? 'made '+fmt(p.created) : '', p.units+' unit'+(p.units===1?'':'s'), p.certificates+' worksheet'+(p.certificates===1?'':'s'), p.combined?'already combined':''].filter(Boolean).map(jesc).join(' · ')}</span></div>`).join('');
   const errs = pl.errors.map(t=>`<div class="chk-row"><span class="chk-badge changed">stop</span><span class="chk-why">${jesc(t)}</span></div>`).join('');
   const warns = pl.warnings.concat(pl.notes||[]).map(t=>`<div class="chk-row"><span class="chk-badge old">check</span><span class="chk-why">${jesc(t)}</span></div>`).join('');
   const todo = pl.units.filter(U=>!U.options.length && U.status!=='not required');
-  const todoRow = todo.length ? `<div class="chk-row"><span class="chk-badge missing">no cert ${todo.length}</span><span class="chk-why">No certificate in any pack for: ${todo.map(U=>jesc([U.model, U.serial||'no serial'].filter(Boolean).join(' '))).join(', ')}</span></div>` : '';
+  const todoRow = todo.length ? `<div class="chk-row"><span class="chk-badge missing">no PDF ${todo.length}</span><span class="chk-why">No worksheet in any pack for: ${todo.map(U=>jesc([U.model, U.serial||'no serial'].filter(Boolean).join(' '))).join(', ')}</span></div>` : '';
   const conf = pl.conflicts.map(cf=>`<div class="cmb-conf">
-      <div class="cmb-q"><b>${jesc(cf.label)}</b> is certified in more than one pack with different files — choose the one for the office:</div>
+      <div class="cmb-q"><b>${jesc(cf.label)}</b> is completed in more than one pack with different files — choose the one for the office:</div>
       ${cf.options.map(o=>`<label class="cmb-opt"><input type="radio" name="cmb${cf.unit}" value="${o.i}"${Number(combineChoice[cf.unit])===o.i?' checked':''} data-cmb="${cf.unit}">
         <span><b>${jesc(o.certRef||o.name)}</b>${o.rev>1?' rev '+o.rev:''} · ${jesc(o.pack)}${o.engineer?' · '+jesc(o.engineer):''}${o.savedAt?' · made '+jesc(fmt(o.savedAt)):''}${cf.suggested===o.i?' <i>(newest)</i>':''}</span></label>`).join('')}
     </div>`).join('');
   const nCert = pl.certificates || 0;
   panel.innerHTML = `<div class="job-head"><div><p class="job-title">Combine job packs — ${jesc(pl.ref||'(no job reference)')}${pl.customer?' · '+jesc(pl.customer):''}</p>
-      <div class="cert-sub">${pl.packs.length} packs · ${pl.units.length} units · ${nCert} certificate${nCert===1?'':'s'} in the combined pack${pl.jobsheet?' + jobsheet':''}</div></div>
+      <div class="cert-sub">${pl.packs.length} packs · ${pl.units.length} units · ${nCert} worksheet${nCert===1?'':'s'} in the combined pack${pl.jobsheet?' + jobsheet':''}</div></div>
       <div class="job-actions">
         ${pl.errors.length ? '' : `<button class="cbtn solid" type="button" id="combineSave">Save combined pack</button>`}
         <button class="cbtn" type="button" id="combineClose">Close</button></div></div>
@@ -4033,7 +4033,7 @@ function renderCombine(msg){
       const how = window.LabCalSave ? await LabCalSave.deliver(out.blob, out.name, combineOwnIds.length ? {certIds: combineOwnIds} : undefined) : 'error';
       if(how === 'cancelled') renderCombine({text:'Not saved (cancelled).', bad:true});
       else if(how === 'error') renderCombine({text:'The combined pack could not be saved.', bad:true});
-      else renderCombine({text:`Combined pack saved — ${out.count} certificate${out.count===1?'':'s'} (${out.name}).`});
+      else renderCombine({text:`Combined pack saved — ${out.count} worksheet${out.count===1?'':'s'} (${out.name}).`});
     }catch(e){
       renderCombine({text:'Could not combine: '+(e&&e.message?e.message:e), bad:true});
     }finally{
@@ -4047,21 +4047,21 @@ function renderCertCheck(out){
   const who = r => (r.summary ? [r.summary, r.jobRef ? 'job '+r.jobRef : ''] : [r.certRef || '', r.model, r.serial ? 'serial '+r.serial : '', r.jobRef ? 'job '+r.jobRef : '']).filter(Boolean).join(' · ');
   const rows = out.results.map(r=>{
     let why = '';
-    if(r.status==='packcert') why = 'Certificate '+jesc(r.pack.certRef||'')+' for serial '+jesc(r.pack.serial||'?')+' · job '+jesc(r.pack.job||'?')+' — unchanged, matches the pack\'s checklist. Made on another iPad'+(r.pack.engineer?' ('+jesc(r.pack.engineer)+')':'')+', so this iPad has no record of it.';
-    else if(r.status==='voided') why = 'Identical to a certificate that was VOIDED on '+jesc(fmtStamp(r.record.voidedAt))+(r.record.voidReason?' ('+jesc(r.record.voidReason)+')':'')+' — '+jesc(who(r.record))+'. It is NOT valid — do not send it.';
-    else if(r.status==='removed') why = 'Identical to a certificate that was DELETED on this iPad (in the bin) — '+jesc(who(r.record))+'. Restore it from the Bin if it is still valid.';
-    else if(r.status==='ok') why = 'Identical to the current certificate on record — '+jesc(who(r.record))+' · '+jesc(fmtDay(r.record.day));
-    else if(r.status==='old') why = 'Identical to an EARLIER certificate for '+jesc(who(r.record))+' ('+jesc(fmtDay(r.record.day))+'). '+(r.newer?'The current one is '+jesc(r.newer.filename)+'.':'It has been superseded.');
-    else if(r.status==='changed') why = (r.identity?'A LabCal certificate for ':'Same name as a stored certificate for ')+jesc(r.candidates&&r.candidates[0]?who(r.candidates[0]):(r.identity?('serial '+r.identity.serial+' · job '+r.identity.job):''))+', but the file content does not match any stored copy — it was changed, or made on another device.';
+    if(r.status==='packcert') why = 'Worksheet '+jesc(r.pack.certRef||'')+' for serial '+jesc(r.pack.serial||'?')+' · job '+jesc(r.pack.job||'?')+' — unchanged, matches the pack\'s checklist. Made on another iPad'+(r.pack.engineer?' ('+jesc(r.pack.engineer)+')':'')+', so this iPad has no record of it.';
+    else if(r.status==='voided') why = 'Identical to a worksheet that was VOIDED on '+jesc(fmtStamp(r.record.voidedAt))+(r.record.voidReason?' ('+jesc(r.record.voidReason)+')':'')+' — '+jesc(who(r.record))+'. It is NOT valid — do not send it.';
+    else if(r.status==='removed') why = 'Identical to a worksheet that was DELETED on this iPad (in the bin) — '+jesc(who(r.record))+'. Restore it from the Bin if it is still valid.';
+    else if(r.status==='ok') why = 'Identical to the current worksheet on record — '+jesc(who(r.record))+' · '+jesc(fmtDay(r.record.day));
+    else if(r.status==='old') why = 'Identical to an EARLIER worksheet for '+jesc(who(r.record))+' ('+jesc(fmtDay(r.record.day))+'). '+(r.newer?'The current one is '+jesc(r.newer.filename)+'.':'It has been superseded.');
+    else if(r.status==='changed') why = (r.identity?'A LabCal worksheet for ':'Same name as a stored worksheet for ')+jesc(r.candidates&&r.candidates[0]?who(r.candidates[0]):(r.identity?('serial '+r.identity.serial+' · job '+r.identity.job):''))+', but the file content does not match any stored copy — it was changed, or made on another device.';
     else if(r.status==='foreign') why = 'Made by LabCal for serial '+jesc(r.identity.serial||'?')+' · job '+jesc(r.identity.job||'?')+(r.identity.cert?' · '+jesc(r.identity.cert):'')+', but this iPad has no record of it (another device, or storage was cleared).';
-    else if(r.status==='packfile') why = (r.pack.what==='all' ? 'Merged certificates with job summary' : (r.pack.what==='jobsheet' ? 'Jobsheet' : 'Job summary'))+' for job '+jesc(r.pack.job)+' — unchanged, matches the pack\'s checklist.';
+    else if(r.status==='packfile') why = (r.pack.what==='all' ? 'Merged worksheets with job summary' : (r.pack.what==='jobsheet' ? 'Jobsheet' : 'Job summary'))+' for job '+jesc(r.pack.job)+' — unchanged, matches the pack\'s checklist.';
     else why = 'No LabCal identity in this file and no stored copy matches — made before v1.550, or not by LabCal.';
     return `<div class="chk-row"><span class="chk-badge ${r.status}">${LBL[r.status]||r.status}</span><span class="chk-file">${jesc(r.file)}</span><span class="chk-why">${why}</span></div>`;
   }).join('');
   const jobs = out.jobs.map(j=>{
     if(!j.known) return `<div class="chk-row"><span class="chk-badge unknown">job</span><span class="chk-file">${jesc(j.ref)}</span><span class="chk-why">This job is not in LabCal on this iPad, so completeness cannot be checked.</span></div>`;
-    if(!j.missing.length) return `<div class="chk-row"><span class="chk-badge ok">complete</span><span class="chk-file">Job ${jesc(j.ref)}</span><span class="chk-why">Every finished unit has its current certificate among these files.</span></div>`;
-    return `<div class="chk-row"><span class="chk-badge missing">missing ${j.missing.length}</span><span class="chk-file">Job ${jesc(j.ref)}</span><span class="chk-why">No current certificate among these files for: ${j.missing.map(d=>jesc((d.model||'unit')+' '+(d.serial||''))).join(', ')}</span></div>`;
+    if(!j.missing.length) return `<div class="chk-row"><span class="chk-badge ok">complete</span><span class="chk-file">Job ${jesc(j.ref)}</span><span class="chk-why">Every finished unit has its current worksheet among these files.</span></div>`;
+    return `<div class="chk-row"><span class="chk-badge missing">missing ${j.missing.length}</span><span class="chk-file">Job ${jesc(j.ref)}</span><span class="chk-why">No current worksheet among these files for: ${j.missing.map(d=>jesc((d.model||'unit')+' '+(d.serial||''))).join(', ')}</span></div>`;
   }).join('');
   // v1.594: the job pack's own checklist (sealed manifest)
   const packRows = (out.packs||[]).map(p=>{
@@ -4071,7 +4071,7 @@ function renderCertCheck(out){
   }).join('');
   const counts = {}; out.results.forEach(r=>{ counts[r.status]=(counts[r.status]||0)+1; });
   const sum = Object.keys(counts).map(k=>`${counts[k]} ${LBL[k]||k}`).join(' · ') || 'no PDF files found';
-  return `<div class="job-head"><div><p class="job-title">Certificate check — ${out.results.length} file${out.results.length===1?'':'s'}</p>
+  return `<div class="job-head"><div><p class="job-title">Worksheet check — ${out.results.length} file${out.results.length===1?'':'s'}</p>
     <div class="cert-sub">${jesc(sum)}</div></div>
     <div class="job-actions"><button class="cbtn" type="button" id="certCheckClose">Close</button></div></div>
     ${packRows}${jobs}${rows}`;
@@ -4089,7 +4089,7 @@ async function showUnitCertificate(d){
   if(!list){ try{ await loadJobCerts(); }catch(e){} list = jobCerts[serialKeyOf(d.serial)] || []; }
   const cur = list.find(c=>!c.superseded && !c.voidedAt) || list.find(c=>!c.voidedAt);
   if(cur){ viewCertificate(cur.id); return; }
-  jobToast = {text:`The PDF of ${d.serial || d.model}'s certificate${d.certRef?' '+d.certRef:''} is not stored on this iPad — open the copy saved in Files. To change the unit: Re-issue.`, bad:true};
+  jobToast = {text:`The PDF of ${d.serial || d.model}'s worksheet${d.certRef?' '+d.certRef:''} is not stored on this iPad — open the copy saved in Files. To change the unit: Re-issue.`, bad:true};
   renderJobPanel();
 }
 
@@ -4102,7 +4102,7 @@ function certMetaFor(d){
     const r=legacy?'':ref, dt=conv(det || (legacy?ref:''));
     return (r?' · WS '+jesc(r):'')+(dt?' · '+jesc(dt):'');
   }
-  return ref ? ' · cert '+jesc(ref) : '';
+  return ref ? ' · worksheet no '+jesc(ref) : '';
 }
 
 // ---- v1.643 (Radek, 21 Nov 2026): VOID replaces Delete for an issued certificate ----
@@ -4125,11 +4125,11 @@ function engineerNameNow(){
 // Resolves the reason text, or null when cancelled.
 function askVoidReason(rec){
   return new Promise(resolve=>{
-    const picks = (LabCalCerts.VOID_REASONS || ['Wrong unit','Wrong serial number','Calibration not done','Duplicate certificate']);
+    const picks = (LabCalCerts.VOID_REASONS || ['Wrong unit','Wrong serial number','Calibration not done','Duplicate worksheet']);
     const ov = document.createElement('div');
     ov.className = 'vd-ov'; ov.id = 'voidOverlay';
     ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true');
-    const name = rec.certRef || rec.summary || rec.filename || 'certificate';
+    const name = rec.certRef || rec.summary || rec.filename || 'worksheet';
     ov.innerHTML = `<div class="vd-panel">
       <div class="vd-title">Void ${jesc(name)}?</div>
       <div class="vd-sub">${jesc([rec.model, rec.serial ? 'serial '+rec.serial : '', rec.jobRef ? 'job '+rec.jobRef : ''].filter(Boolean).join(' · '))}<br>
@@ -4164,24 +4164,24 @@ async function voidCertificate(id){
   if(!window.LabCalCerts || !LabCalCerts.voidCert) return false;
   let rec = null;
   try{ rec = await LabCalCerts.get(id); }catch(e){}
-  if(!rec){ alert('That certificate is no longer stored on this iPad.'); return false; }
-  if(!canVoid(rec)){ alert(rec.voidedAt ? 'That certificate is already voided.' : 'Only the current certificate of a unit can be voided.'); return false; }
+  if(!rec){ alert('That worksheet is no longer stored on this iPad.'); return false; }
+  if(!canVoid(rec)){ alert(rec.voidedAt ? 'That worksheet is already voided.' : 'Only the current worksheet of a unit can be voided.'); return false; }
   const reason = await askVoidReason(rec);
   if(!reason) return false;
-  if(!window.LabCalPin){ alert('The PIN pad (labcal_pin.js) did not load, so the certificate cannot be voided. Reload LabCal while online.'); return false; }
+  if(!window.LabCalPin){ alert('The PIN pad (labcal_pin.js) did not load, so the worksheet cannot be voided. Reload LabCal while online.'); return false; }
   const name = rec.certRef || rec.summary || rec.filename;
-  const pinOk = await LabCalPin.ask({ title: 'Void ' + (name || 'certificate'), message: 'Enter the 4-digit PIN to void this certificate. Reason: ' + reason });
+  const pinOk = await LabCalPin.ask({ title: 'Void ' + (name || 'worksheet'), message: 'Enter the 4-digit PIN to void this worksheet. Reason: ' + reason });
   if(!pinOk) return false;
   let done = null;
   try{ done = await LabCalCerts.voidCert(id, { reason, by: engineerNameNow() }); }
-  catch(e){ alert('The certificate was NOT voided.\n\n' + (e && e.message ? e.message : e)); return false; }
+  catch(e){ alert('The worksheet was NOT voided.\n\n' + (e && e.message ? e.message : e)); return false; }
   let unitBack = false;
   try{
     if(window.LabCalJobsheet && LabCalJobsheet.voidUnit && done.jobRef)
       unitBack = LabCalJobsheet.voidUnit(done.jobRef, done.serial, done.unitUid || '', { certRef: done.certRef || '', reason, at: done.voidedAt });
   }catch(e){ console.warn('Unit not put back to to do after the void:', e); }
-  try{ if(window.LabCalLog) LabCalLog.add('info', 'Certificate ' + (name || '') + ' VOIDED — ' + reason); }catch(e){}
-  jobToast = {text:`Certificate ${name} voided (${reason}).${unitBack ? ` ${done.serial || 'The unit'} is back to do — its next certificate gets a new number.` : ''}`};
+  try{ if(window.LabCalLog) LabCalLog.add('info', 'Worksheet ' + (name || '') + ' VOIDED — ' + reason); }catch(e){}
+  jobToast = {text:`Worksheet ${name} voided (${reason}).${unitBack ? ` ${done.serial || 'The unit'} is back to do — its next worksheet gets a new number.` : ''}`};
   return true;
 }
 
@@ -4192,17 +4192,17 @@ async function deleteOpenJob(){
   const ref = js.callNumber || '';
   const k = LabCalJobsheet.jobKey(ref);
   let certs = [];
-  try{ certs = await liveCertsOfJob(js); }catch(e){ console.warn('Certificates of the job could not be read:', e); }
+  try{ certs = await liveCertsOfJob(js); }catch(e){ console.warn('Worksheets of the job could not be read:', e); }
   const p = LabCalJobsheet.progress();
   const unsaved = certs.filter(r=>LabCalCerts.isUnsaved && LabCalCerts.isUnsaved(r)).length;
   const lines = [
     `Delete job ${ref || '(no job reference)'}${js.customer?' — '+js.customer:''}?`,
     '',
-    `It moves to the bin with its ${p.total} unit${p.total===1?'':'s'}${p.done?` (${p.done} done)`:''}${certs.length?` and ${certs.length} certificate${certs.length===1?'':'s'}`:''}.`,
+    `It moves to the bin with its ${p.total} unit${p.total===1?'':'s'}${p.done?` (${p.done} done)`:''}${certs.length?` and ${certs.length} worksheet${certs.length===1?'':'s'}`:''}.`,
     'Its saved readings and ticks go with it — the same job number loaded again starts with empty worksheets.',
     `Restore it within ${LabCalJobsheet.BIN_DAYS||30} days from the calendar page → Bin; after that it is removed for good.`
   ];
-  if(certs.length) lines.push('', `⚠ This job already has ${certs.length} certificate${certs.length===1?'':'s'}. Their numbers stay reserved while in the bin.`);
+  if(certs.length) lines.push('', `⚠ This job already has ${certs.length} worksheet${certs.length===1?'':'s'}. Their numbers stay reserved while in the bin.`);
   if(unsaved) lines.push(`⚠ ${unsaved} of them ${unsaved===1?'has':'have'} NOT been saved or shared yet.`);
   if(!confirm(lines.join('\n'))) return;
   // v1.592 (Radek): deleting a job needs the PIN — a "stop and think" step,
@@ -4222,8 +4222,8 @@ async function deleteOpenJob(){
   }
   viewMode = 'day'; jobFilter = ''; binOpen = true;
   jobToast = certErr
-    ? {text:`Job ${ref} is in the bin, but its certificates could not be moved: ${certErr}`, bad:true}
-    : {text:`Job ${ref} moved to the bin${moved?` with ${moved} certificate${moved===1?'':'s'}`:''}.`};
+    ? {text:`Job ${ref} is in the bin, but its worksheets could not be moved: ${certErr}`, bad:true}
+    : {text:`Job ${ref} moved to the bin${moved?` with ${moved} worksheet${moved===1?'':'s'}`:''}.`};
   renderCalibrationPage();
 }
 
@@ -4247,7 +4247,7 @@ async function deleteOpenJob(){
     const certDigits = String(d2.certRef||'').replace(/\D/g,'');
     const looksRight = (certDigits && nameKey.indexOf(certDigits) !== -1) ||
                        (serialKeyOf(d2.serial) && nameKey.indexOf(serialKeyOf(d2.serial)) !== -1);
-    if(!looksRight && !confirm(`"${file.name}" does not carry ${d2.certRef || 'the certificate number'} or serial ${d2.serial || ''} in its name.\n\nStore it against ${d2.serial || d2.model} anyway?`)) return;
+    if(!looksRight && !confirm(`"${file.name}" does not carry ${d2.certRef || 'the worksheet number'} or serial ${d2.serial || ''} in its name.\n\nStore it against ${d2.serial || d2.model} anyway?`)) return;
     try{
       const r = await LabCalCerts.fileAndConfirm(file, {
         filename: file.name.replace(/^TEST_/, ''), sheet: d2.sheet || '',
@@ -4257,7 +4257,7 @@ async function deleteOpenJob(){
       if(!r.ok) throw new Error(r.error);
       try{ await LabCalCerts.markDelivered([r.id], 'from-files'); }catch(e){}
       findingIdx = null;
-      jobToast = {text:`${d2.certRef || 'Certificate'} stored against ${d2.serial || d2.model}.`};
+      jobToast = {text:`${d2.certRef || 'Worksheet'} stored against ${d2.serial || d2.model}.`};
     }catch(e){
       jobToast = {text:'Could not store that PDF: '+(e&&e.message?e.message:e), bad:true};
     }

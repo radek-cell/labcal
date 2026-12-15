@@ -1,4 +1,4 @@
-(window.LabCalBuild = window.LabCalBuild || {})['labcal_offsets.js'] = 'v1.647';  // file version — see labcal_build.js
+(window.LabCalBuild = window.LabCalBuild || {})['labcal_offsets.js'] = 'v1.649';  // file version — see labcal_build.js
 /* ---------------------------------------------------------------------
    LabCal — shared probe offsets vault
    ---------------------------------------------------------------------
@@ -215,7 +215,7 @@
     var headline, detail;
     if (expired) {
       headline = 'EXPIRED ' + label;
-      detail = 'This certificate ran out ' + Math.abs(left) + ' day' + (Math.abs(left) === 1 ? '' : 's') + ' ago. No certificate can be generated until the thermometer is recalibrated and a new file is loaded.';
+      detail = 'This certificate ran out ' + Math.abs(left) + ' day' + (Math.abs(left) === 1 ? '' : 's') + ' ago. No worksheet PDF can be generated until the thermometer is recalibrated and a new file is loaded.';
     } else if (level === 'critical') {
       headline = left + ' day' + (left === 1 ? '' : 's') + ' left';
       detail = 'Certificate runs out at the end of ' + label + '. Book the recalibration now.';

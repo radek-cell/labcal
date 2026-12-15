@@ -1,4 +1,4 @@
-(window.LabCalBuild = window.LabCalBuild || {})['labcal_switchsheet.js'] = 'v1.647';  // file version — see labcal_build.js
+(window.LabCalBuild = window.LabCalBuild || {})['labcal_switchsheet.js'] = 'v1.649';  // file version — see labcal_build.js
 /* ---------------------------------------------------------------------
    LabCal — "Change worksheet" (v1.631, Radek 17 Nov 2026)
    ---------------------------------------------------------------------
@@ -106,7 +106,7 @@
       '<h3 style="margin:0 0 6px;font-size:18px">Change worksheet</h3>' +
       '<div style="font-size:13.5px;color:#334;line-height:1.4">This unit (S/N <b>' + esc(val('serial') || '?') + '</b>' + (val('jobRef') ? ', job ' + esc(val('jobRef')) : '') +
       ') is on the <b>' + esc(from.name) + '</b> form. Move it to:</div>' + rows +
-      '<div style="font-size:12.5px;color:#556;margin-top:6px">The readings on this form are saved and kept as they are. The certificate number is not carried — it is given when the PDF is made on the new form. Check every value on the new form before generating.</div>' +
+      '<div style="font-size:12.5px;color:#556;margin-top:6px">The readings on this form are saved and kept as they are. The worksheet number is not carried — it is given when the PDF is made on the new form. Check every value on the new form before generating.</div>' +
       '<div style="text-align:right;margin-top:12px"><button type="button" data-cancel style="min-height:44px;padding:8px 18px;border-radius:22px;border:2px solid #0081C8;background:#fff;color:#0081C8;font:700 15px/1 -apple-system,system-ui,Arial,sans-serif;cursor:pointer">Cancel</button></div></div>';
     global.document.body.appendChild(box);
     box.querySelector('[data-cancel]').addEventListener('click', close);
@@ -149,7 +149,7 @@
       if (!ids) lines.push('', '(The ' + dest.short + ' form could not be read beforehand — fields it does not have are simply ignored when it opens.)');
       if (left.length) lines.push('', 'Not on the ' + dest.short + ' form / not carried (' + left.length + '): ' + left.slice(0, 14).join(', ') + (left.length > 14 ? ', …' : ''));
       var st = U.standingOf ? U.standingOf({ jobRef: jobRef, serial: serial }) : {};
-      if (st.done) lines.push('', 'A certificate has already been made for this unit. A certificate made on the ' + dest.short + ' form will be a further one — check the certificate list afterwards.');
+      if (st.done) lines.push('', 'A worksheet PDF has already been made for this unit. A worksheet PDF made on the ' + dest.short + ' form will be a further one — check the worksheet PDF list afterwards.');
       lines.push('', 'The ' + from.short + ' readings stay saved as they are (Tools › Stray saved worksheets lists them for removal).');
       if (!global.confirm(lines.join('\n'))) return false;
 

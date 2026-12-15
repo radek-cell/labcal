@@ -1,4 +1,4 @@
-(window.LabCalBuild = window.LabCalBuild || {})['labcal_tablock.js'] = 'v1.647';  // file version — see labcal_build.js
+(window.LabCalBuild = window.LabCalBuild || {})['labcal_tablock.js'] = 'v1.649';  // file version — see labcal_build.js
 /* ---------------------------------------------------------------------
    LabCal — several units in several tabs, safely (v1.559)
    ---------------------------------------------------------------------
@@ -204,8 +204,8 @@
       (lost ? 'This unit is now open in another tab' : 'This unit is already open in another tab') + '</div>' +
       '<div style="font-size:15px;line-height:1.45;color:#222">' +
       (lost
-        ? escapeHtml(unitLabel()) + ' was opened again in another tab. So that the two copies cannot mix, this tab is <b>locked</b>: nothing here is saved and no certificate can be made from it.<br><br>Carry on in the other tab &mdash; the readings typed here were saved before it opened, so they are already there. You can close this tab.'
-        : escapeHtml(unitLabel()) + ' is being worked on in another tab. Two tabs must never fill in the same unit, so nothing here is saved and no certificate can be made from it.<br><br>Use that tab &mdash; or, if it has been closed, open the unit again from the job list.') +
+        ? escapeHtml(unitLabel()) + ' was opened again in another tab. So that the two copies cannot mix, this tab is <b>locked</b>: nothing here is saved and no worksheet PDF can be made from it.<br><br>Carry on in the other tab &mdash; the readings typed here were saved before it opened, so they are already there. You can close this tab.'
+        : escapeHtml(unitLabel()) + ' is being worked on in another tab. Two tabs must never fill in the same unit, so nothing here is saved and no worksheet PDF can be made from it.<br><br>Use that tab &mdash; or, if it has been closed, open the unit again from the job list.') +
       '</div>' +
       '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">' +
       '<a href="calibration.html" style="flex:1;min-width:150px;text-align:center;background:#1f4e79;color:#fff;text-decoration:none;padding:12px;border-radius:7px;font-weight:bold">Go to job list</a>' +
@@ -230,7 +230,7 @@
       strip.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:99998;background:#b00000;color:#fff;font:bold 14px Arial,sans-serif;padding:8px 12px;text-align:center';
       global.document.body.appendChild(strip);
     }
-    strip.textContent = '⚠ ' + unitLabel() + ' is open in another tab — this tab is not saving and cannot make a certificate. Change the serial / job, or use the other tab.';
+    strip.textContent = '⚠ ' + unitLabel() + ' is open in another tab — this tab is not saving and cannot make a worksheet PDF. Change the serial / job, or use the other tab.';
   }
   function escapeHtml(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 

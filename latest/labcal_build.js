@@ -18,7 +18,7 @@
  */
 (function (global) {
   'use strict';
-  var VERSION = 'v1.647';
+  var VERSION = 'v1.649';
   var reg = global.LabCalBuild = global.LabCalBuild || {};
   reg['labcal_build.js'] = VERSION;
 
@@ -65,7 +65,7 @@
     var txt = d.createElement('span');
     txt.style.flex = '1 1 320px';
     txt.textContent = 'LabCal files on this iPad do not match: this page is ' + res.page + ', but ' + list +
-      '. Certificates may not come out right. Open the LabCal home page while online and tap "Refresh offline copy".';
+      '. Worksheets may not come out right. Open the LabCal home page while online and tap "Refresh offline copy".';
     var home = d.createElement('a');
     home.href = 'index.html';
     home.textContent = 'LabCal home';
