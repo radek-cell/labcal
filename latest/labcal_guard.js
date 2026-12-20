@@ -1,4 +1,4 @@
-(window.LabCalBuild = window.LabCalBuild || {})['labcal_guard.js'] = 'v1.649';  // file version — see labcal_build.js
+(window.LabCalBuild = window.LabCalBuild || {})['labcal_guard.js'] = 'v1.653';  // file version — see labcal_build.js
 /* ---------------------------------------------------------------------
    LabCal — certificate identity guard (v1.550)
    ---------------------------------------------------------------------

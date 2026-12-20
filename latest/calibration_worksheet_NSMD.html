@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta name="labcal-build" content="v1.649">
+<meta name="labcal-build" content="v1.653">
 <script src="labcal_build.js"></script>
 <script src="labcal_errlog.js"></script>
 <script src="labcal_shell.js"></script>  <!-- v1.619: side menu -->
@@ -316,7 +316,7 @@ function offsetsLoaded(){ return !!lastOffsetRaw; }
 const OFFSET_GATED_AF_IDS=['af_air1_max','af_air2_max','af_load_max','af_chart_max','af_air1_min','af_air2_min','af_load_min','af_chart_min'];
 const OFFSET_GATED_AL_IDS=['al_air1_max','al_air2_max','al_load_max','al_chart_max','al_air1_min','al_air2_min','al_load_min','al_chart_min'];
 const OFFSET_GATED_IDS=[...OFFSET_GATED_AF_IDS,...OFFSET_GATED_AL_IDS];
-const OFFSET_GATE_MSG='Load the probe offsets file first ("Load offsets" button) before entering readings.';
+const OFFSET_GATE_MSG='Load the probe offsets file first (LabCal home → Settings) before entering readings.';
 // Air/Display, Load and Chart Recorder each carry their own settings
 // dropdown in the As Found table header. Until all three have an actual
 // selection (not left on the blank "-- select --"), entering readings
@@ -409,7 +409,7 @@ function refreshOffsetWarning(){
     banner.style.display='block';
     banner.textContent = lastOffsetRaw && Object.keys(PROBES).length
       ? `⚠ Dostmann probe offsets expired ${monthYearDisplay(lastOffsetRaw.validUntil)}. The reference thermometer needs recalibrating — load a current file on the LabCal home page before generating a worksheet PDF.`
-      : '⚠ No Dostmann probe offsets available. Load them once on the LabCal home page (they are then remembered for every worksheet), or use "Load offsets" here.';
+      : '⚠ No Dostmann probe offsets available. Load them once on the LabCal home page (they are then remembered for every worksheet).';
     if(genBtn) genBtn.disabled=true;
     if(excelBtn) excelBtn.disabled=true;
   }else{
@@ -1733,13 +1733,16 @@ function updateSignatures(){
   if(chkSig) chkSig.textContent=chk;
 }
 // v1.610 — room temperature advisory warnings (do NOT block save/PDF, never change the average).
-// Average outside 15.0–35.0 °C, or Max − Min spread above 3.0 °C, shows an amber note under Average.
+// v1.650 — limits as in the calibration procedures (CAL02 step 8, CAL03, CAL04): the room must stay within 18–28 °C for the
+// whole calibration, so Max above 28.0 or Min below 18.0 (was: average outside 15–35 °C), or Max − Min above 3.0 °C,
+// shows an amber note under Average.
 function roomTempLimitWarn(rmax,rmin,avg){
   const el=document.getElementById('rtLimitWarn');
   const avgEl=document.getElementById('rtAvg');
   const msgs=[];
   if(rmax!==null && rmin!==null && rmax>=rmin){
-    if(avg!==null && Number.isFinite(avg) && (avg<15 || avg>35)) msgs.push('⚠ Avg outside 15–35 °C');
+    if(rmax>28) msgs.push('⚠ Max '+rmax.toFixed(1)+' °C — above 28 °C');
+    if(rmin<18) msgs.push('⚠ Min '+rmin.toFixed(1)+' °C — below 18 °C');
     const spread=Math.round((rmax-rmin)*10)/10;
     if(spread>3) msgs.push('⚠ Max−Min '+spread.toFixed(1)+' °C (over 3 °C)');
   }
@@ -2196,6 +2199,7 @@ function displayDecimalsFor(el){
 function validateDecimals(show=true){
   let bad=[];
   document.querySelectorAll('[data-decimals]').forEach(el=>{ if(!decimalOK(el)) bad.push(el); });
+  checkRoomTempRange(); checkAllColumnRanges();   // v1.652: the line above paints every well-formed number green — put the Max<Min red back
   if(bad.length && show){
     if(!(window.LabCalMissing && LabCalMissing.show([]))){ alert('Please correct highlighted fields before generating a PDF/Excel. Use the exact number of decimal places shown in the placeholder (e.g. xx.xxx).'); bad[0].focus(); }
   }
@@ -2302,6 +2306,7 @@ function runPreGenerationChecks(){
   }
   if(!checkAllColumnRanges()){
     alert('Max must be greater than or equal to Min in every fitted column and Display cycle, for both As Found and As Left. Please correct the highlighted values.');
+    if(window.LabCalMissing) LabCalMissing.show([]);   // v1.652: which pair, tap = go to it
     return false;
   }
   const alStatusEl=document.getElementById('alStatus');
@@ -2331,7 +2336,7 @@ function runPreGenerationChecks(){
   }
   if(!offsetsAreCurrent()){
     refreshOffsetWarning();
-    alert('Probe offsets are missing or expired. Click "Load offsets" and select a current offsets file before generating a worksheet PDF.');
+    alert('Probe offsets are missing or expired. Load a current offsets file in LabCal home → Settings before generating a worksheet PDF.');
     return false;
   }
   refreshRoomThermStatus();

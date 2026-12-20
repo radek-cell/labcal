@@ -1,4 +1,4 @@
-(window.LabCalBuild = window.LabCalBuild || {})['labcal_schedule.js'] = 'v1.649';  // file version — see labcal_build.js
+(window.LabCalBuild = window.LabCalBuild || {})['labcal_schedule.js'] = 'v1.653';  // file version — see labcal_build.js
 /* ==========================================================================
    LabCal — thermometer & probe timeline (v1.595, stage 1)
    --------------------------------------------------------------------------
@@ -403,6 +403,13 @@
       openCycles(x.u).forEach(function (b) { busy.push({ s: b.s, e: b.e, who: shortLabel(x.u), full: label(x.u), row: b.row, draft: x.lv === 'warn', unit: x.u, open: true }); });   // v1.628
     });
     busy.sort(function (a, b) { return a.s - b.s; });
+    // v1.653 (Radek, 20 Dec 2026): the picker's text note lists only the blocks
+    // of this worksheet's day (+ the 5 h overnight), the same window as the
+    // "Thermometer — today" strip. Before, it listed every measurement this
+    // thermometer ever made, on any day, shown as a time of day only. `busy`
+    // itself is unchanged: clashes, grey hours and Earliest use it as before.
+    var dayLo = baseDay * 1440, dayHi = dayLo + 1440 + OVERNIGHT_MAX_MIN;
+    var shown = busy.filter(function (b) { return b.e > dayLo && b.s < dayHi; });
     var floor = null, floorWhy = '';
     if (row === 'af') {
       if (t.probesIn !== null) { floor = t.probesIn + STAB_MIN; floorWhy = 'Probes loaded at ' + hhmm(t.probesIn) + ' + 30 min'; }
@@ -412,7 +419,7 @@
       else floorWhy = 'Enter "Adjusted at" first';
     }
     return {
-      row: row, therm: me.therm, cyc: minCycleNow(), busy: busy, floor: floor, floorWhy: floorWhy, prev: prev,
+      row: row, therm: me.therm, cyc: minCycleNow(), busy: busy, shown: shown, floor: floor, floorWhy: floorWhy, prev: prev,
       toAbs: function (v) {
         var abs = baseDay * 1440 + v;
         if (prev !== null && abs < prev && abs + 1440 - prev <= OVERNIGHT_MAX_MIN) abs += 1440;

@@ -1,4 +1,4 @@
-(window.LabCalBuild = window.LabCalBuild || {})['labcal_pdf.js'] = 'v1.649';  // file version — see labcal_build.js
+(window.LabCalBuild = window.LabCalBuild || {})['labcal_pdf.js'] = 'v1.653';  // file version — see labcal_build.js
 /* ---------------------------------------------------------------------
    LabCal — certificate PDF render settings
    ---------------------------------------------------------------------
@@ -64,27 +64,13 @@
     return true;
   }
 
-  // 'image' — the html2canvas capture used since the suite began.
-  // 'text'  — drawn as real text with jsPDF. Far smaller and selectable, but
-  //           only implemented for the 19/24 worksheet so far; the others
-  //           ignore this and always use the image path.
-  // Text is the default. It is a fifth of the size, selectable and searchable,
-  // and prints sharper. Image remains available for Cloud Temp (which has no
-  // text generator yet) and as a fallback if a text certificate ever fails.
-  function style() {
-    var s = store();
-    if (!s) return 'text';
-    try {
-      var v = s.getItem(KEY_STYLE);
-      return v === 'image' ? 'image' : 'text';
-    } catch (e) { return 'text'; }
-  }
-
-  function setStyle(v) {
-    var s = store();
-    if (!s) return false;
-    try { s.setItem(KEY_STYLE, v === 'text' ? 'text' : 'image'); return true; } catch (e) { return false; }
-  }
+  // v1.652 (Radek, 16 Dec 2026): worksheet PDFs are always real text; the
+  // "Image — the older style" choice is gone from Settings. An iPad that still
+  // had it set goes to text by itself. The image way stays in the worksheets
+  // ONLY as the emergency route when the text PDF could not be made.
+  function style() { return 'text'; }
+  function setStyle() { return false; }
+  (function () { var s = store(); if (s) { try { s.removeItem(KEY_STYLE); s.removeItem(KEY); } catch (e) {} } })();
 
   function scale() { return current().scale; }
   function quality() { return current().quality; }

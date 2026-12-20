@@ -1,4 +1,4 @@
-(window.LabCalBuild = window.LabCalBuild || {})['labcal_nav.js'] = 'v1.649';  // file version — see labcal_build.js
+(window.LabCalBuild = window.LabCalBuild || {})['labcal_nav.js'] = 'v1.653';  // file version — see labcal_build.js
 /* ---------------------------------------------------------------------
    LabCal — Back / Home on the worksheet toolbar (v1.563)
    ---------------------------------------------------------------------
@@ -167,15 +167,6 @@
     '#lcJobLine .lcjl-done{color:#1e7a45}' +
     // v1.582: More… opens a grouped drop-down list instead of spreading the
     // buttons across the toolbar.
-    '#moreTools.lcMenu{position:fixed;z-index:60;width:270px;max-width:calc(100vw - 16px);box-sizing:border-box;overflow:auto;' +
-      '-webkit-overflow-scrolling:touch;background:#fff;border:1px solid #9aa8b6;border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.28);padding:6px}' +
-    '#moreTools.lcMenu .lcm-group{padding:4px 0}' +
-    '#moreTools.lcMenu .lcm-group+.lcm-group{border-top:1px solid #e1e6ec}' +
-    '#moreTools.lcMenu .lcm-gt{font:600 11px -apple-system,system-ui,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#6b7c8e;padding:6px 10px 2px}' +
-    '#moreTools.lcMenu .btn{display:block;width:100%;text-align:left;margin:2px 0;background:#fff;color:#111;border:0;border-radius:6px;font-weight:600;padding:10px}' +
-    '#moreTools.lcMenu .btn:active,#moreTools.lcMenu .btn:hover{background:#eef2f6}' +
-    '#moreTools.lcMenu .lcm-danger .btn{color:#a3261b}' +
-    '#moreToolsBtn[aria-expanded="true"]{background:#24405e;color:#fff;border-color:#24405e}' +
     // v1.590: earlier visits of this serial (certificate register)
     '#lcHistLine{flex:1 1 100%;order:100;min-width:0;display:flex;align-items:center;gap:6px;min-height:44px;box-sizing:border-box;margin:0;' +
       'padding:4px 8px;border:1px solid #d9c38a;border-radius:8px;background:#fff8e6;color:#5a4000;text-align:left;cursor:pointer;' +
@@ -247,6 +238,7 @@
     '#lcUnitsPanel .lcu-st.k-ready{color:#1e7a45}' +
     '#lcUnitsPanel .lcu-side{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}' +
     '#lcUnitsPanel .lcu-chip{flex:0 0 auto;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid #9aa7b4;color:#44566b;background:#f4f6f8}' +
+    '#lcUnitsPanel .lcu-chip.voided{color:#b0281a;border-color:#b0281a;background:#fdecea}' +
     '#lcUnitsPanel .lcu-chip.done{color:#1e7a45;border-color:#1e7a45;background:#e8f6ee}' +
     '#lcUnitsPanel .lcu-chip.started{color:#7a5200;border-color:#c98a1b;background:#fff5e0}' +
     '#lcUnitsPanel .lcu-go{flex:0 0 auto;font-weight:700;color:#1a5fb4}' +
@@ -388,7 +380,7 @@
       setBackLabel();
       return;
     }
-    var state = i.unit && i.unit.done ? ' · ✓ done' : (i.unit && i.unit.notRequired ? ' · not required' : '');
+    var state = i.unit && i.unit.done ? ' · ✓ done' : (i.unit && i.unit.voidClosed ? ' · voided' : (i.unit && i.unit.notRequired ? ' · not required' : ''));
     var unitMain = (thisSheetShort() ? thisSheetShort() + ' · ' : '') + (i.serial ? 'S/N ' + i.serial : 'no serial yet');
     var unitSmall = (i.idx > -1 ? 'unit ' + (i.idx + 1) + ' of ' + i.total + state : (i.serial ? 'not on this job’s list' : '')) + ' ▾';
     var left = i.left > 0 ? i.left + ' left' : 'nothing left';
@@ -471,7 +463,8 @@
     });
     var todo = rows.filter(function (r) { return !r.d.done && !r.d.notRequired; });
     var done = rows.filter(function (r) { return r.d.done; });
-    var nr = rows.filter(function (r) { return !r.d.done && r.d.notRequired; });
+    var nr = rows.filter(function (r) { return !r.d.done && r.d.notRequired && !r.d.voidClosed; });
+    var vd = rows.filter(function (r) { return !r.d.done && r.d.voidClosed; });   // v1.651
     // next to do: first unit still to do after this one (wrapping), not this one
     var at = -1; rows.forEach(function (r, k) { if (r.here) at = k; });
     var nextTodo = null;
@@ -487,7 +480,7 @@
     var liveData = null;
     try { var Sch = global.LabCalSchedule; if (Sch && Sch.live) liveData = Sch.live(); } catch (e) { liveData = null; }
     var rowHtml = function (r) {
-      var chip = r.d.done ? '<span class="lcu-chip done">✓ done</span>' : r.d.notRequired ? '<span class="lcu-chip">not required</span>'
+      var chip = r.d.done ? '<span class="lcu-chip done">✓ done</span>' : r.d.voidClosed ? '<span class="lcu-chip voided">voided</span>' : r.d.notRequired ? '<span class="lcu-chip">not required</span>'
         : r.started ? '<span class="lcu-chip started">started</span>' : '<span class="lcu-chip">to do</span>';
       var pr = unitProbes(i.ref, r);
       var stage = null;
@@ -503,7 +496,7 @@
       if (stage && stage.text && stage.kind !== 'done') st.push('<span class="lcu-st k-' + esc(stage.kind) + '">' + esc(stage.text) + '</span>');
       if (r.elsewhere && !r.here) st.push('<b>open in another tab</b>');
       var line2 = [r.d.location ? esc(r.d.location) : ''].concat(st).filter(Boolean).join(' · ');
-      var go = r.here ? '<span class="lcu-go" style="color:#24405e">here</span>' : '<span class="lcu-go">' + (r.d.done ? 'View' : 'Open') + ' ›</span>';
+      var go = r.here ? '<span class="lcu-go" style="color:#24405e">here</span>' : '<span class="lcu-go">' + (r.d.done ? 'View' : r.d.voidClosed ? 'Job list' : 'Open') + ' ›</span>';
       return '<button type="button" class="lcu-row' + (r.here ? ' here' : '') + '" data-lcu="' + r.n + '">' +
         '<span class="lcu-txt"><span class="lcu-l1">' + line1 + '</span>' + (line2 ? '<span class="lcu-l2">' + line2 + '</span>' : '') + '</span>' +
         '<span class="lcu-side">' + chip + go + '</span></button>';
@@ -512,7 +505,7 @@
       list = list.filter(match);
       return list.length ? '<div class="lcu-sect">' + title + ' (' + list.length + ')</div>' + list.map(rowHtml).join('') : '';
     };
-    var body = sect('Still to do', todo) + sect('Done', done) + sect('Not required', nr);
+    var body = sect('Still to do', todo) + sect('Done', done) + sect('Not required', nr) + sect('Voided', vd);
     if (!body) body = '<div class="lcu-sub" style="padding:10px 2px">No unit matches “' + esc(unitsFilter) + '”.</div>';
     var hadSearch = doc.activeElement && doc.activeElement.id === 'lcUnitsSearch';
     closeUnits();
@@ -605,7 +598,7 @@
   }
   function closePanel(id) { var p = doc.getElementById(id); if (p && p.parentNode) p.parentNode.removeChild(p); }
   function panel(id, head, sub, itemsHtml, footHtml) {
-    closePanel('lcHistPanel'); closePanel('lcNextPanel');
+    closePanel('lcHistPanel');
     var p = doc.createElement('div');
     p.id = id; p.className = 'lcPanel'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', head);
     p.innerHTML = '<div class="lcp-head">' + esc(head) + '</div>' + (sub ? '<div class="lcp-sub">' + esc(sub) + '</div>' : '') +
@@ -642,36 +635,9 @@
     global.addEventListener('pageshow', renderHistLine);
   }
 
-  // ---- v1.590 (Radek): next unit -------------------------------------------
-  // After the certificate has gone out (saved / shared) or Save to job list,
-  // a panel lists the units of this job still to do — the engineer taps the
-  // one he is standing at (the order on the job sheet is not the order on
-  // site). Tap → calibration.html opens that unit with its own Open button
-  // (same tab-lock and worksheet checks). Job list / Stay here close it.
-  // v1.615 (Radek): once this unit's certificate is stored, a finished form
-  // is not changed any more — "Stay here" is replaced by "View certificate"
-  // (read-only look at the stored PDF; Close brings this panel back). Only
-  // when no certificate is stored yet (Save to job list mid-way) does
-  // "Stay here" remain.
-  function remainingUnits() {
-    var i = null;
-    try { i = jobLineInfo(); } catch (e) { i = null; }
-    if (!i) return null;
-    var J = global.LabCalJobsheet, job = null;
-    try { job = J.jobSnapshot ? J.jobSnapshot(i.ref) : J.jobByRef(i.ref); } catch (e) { job = null; }
-    if (!job || !job.devices) return null;
-    var here = serialKey(i.serial), sheets = (J && J.SHEETS) || {};
-    var left = job.devices.filter(function (d) {
-      return !d.duplicateMerged && !d.done && !d.notRequired && !(here && serialKey(d.serial) === here);
-    }).map(function (d) {
-      var started = false;
-      try { started = !!(global.LabCalUnits && d.sheet && d.serial && global.LabCalUnits.has(d.sheet, job.callNumber, d.serial)); } catch (e) {}
-      return { model: d.model || d.equipment || '', serial: d.serial || '', location: d.location || '',
-               sheet: d.sheet && sheets[d.sheet] ? (SHEET_NAMES[d.sheet] || sheets[d.sheet].name || d.sheet) : '',
-               started: started };
-    });
-    return { ref: job.callNumber || i.ref, customer: job.customer || '', units: left, thisDone: !!(i.unit && i.unit.done) };
-  }
+  // v1.652 (Radek, 16 Dec 2026): the "Next unit" button and the "Next unit —
+  // N left" panel are gone (nobody knows which unit is next on site). After a
+  // worksheet: Share or Back to job; the unit is chosen on the job list.
   function openUnitUrl(ref, serial) {
     return 'calibration.html#job=' + encodeURIComponent(ref) + '&unit=' + encodeURIComponent(serial) + '&open=1';
   }
@@ -710,7 +676,6 @@
   function viewThisCert(id, opts) {
     opts = opts || {};
     var C = global.LabCalCerts;
-    closePanel('lcNextPanel');
     var old = doc.getElementById('lcCertView'); if (old) old.remove();
     if (!doc.getElementById('lcCertViewStyle')) {
       var st = doc.createElement('style'); st.id = 'lcCertViewStyle';
@@ -718,7 +683,7 @@
         '#lcCertView .cv-bar{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;background:#1d232b;color:#fff}' +
         '#lcCertView .cv-name{flex:1;min-width:0;font:600 13px/1.3 monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
         '#lcCertView .cv-bar button{min-height:44px;min-width:44px;padding:0 16px;border-radius:8px;border:1px solid #56606c;background:#2c343e;color:#fff;font:600 14px/1 -apple-system,system-ui,sans-serif;cursor:pointer}' +
-        '#lcCertView .cv-bar button.cv-close{background:#fff;color:#1d232b;border-color:#fff}' +
+        '#lcCertView .cv-bar button.cv-close,#lcCertView .cv-bar button.cv-job{background:#fff;color:#1d232b;border-color:#fff}' +
         '#lcCertView .cv-body{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px 8px calc(24px + env(safe-area-inset-bottom,0px));text-align:center}' +
         '#lcCertView canvas{display:block;margin:0 auto 12px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.4);max-width:100%;height:auto}' +
         '#lcCertView .cv-msg{color:#fff;font:14px/1.5 -apple-system,system-ui,sans-serif;margin:40px auto;max-width:520px}';
@@ -729,7 +694,7 @@
     box.innerHTML = '<div class="cv-bar"><span class="cv-name">Opening worksheet…</span>' +
       '<button type="button" class="cv-share" disabled>Share</button>' +
       (opts.jobUrl ? '<button type="button" class="cv-job">Back to job</button>' : '') +
-      '<button type="button" class="cv-close">' + (opts.jobUrl ? 'Next unit' : 'Close') + '</button></div>' +
+      (opts.jobUrl ? '' : '<button type="button" class="cv-close">Close</button>') + '</div>' +
       '<div class="cv-body"><div class="cv-msg">Opening worksheet…</div></div>';
     doc.body.appendChild(box);
     var prevOverflow = doc.body.style.overflow; doc.body.style.overflow = 'hidden';
@@ -741,10 +706,10 @@
       if (closed) return;
       closed = true; box.remove(); doc.body.style.overflow = prevOverflow;
       doc.removeEventListener('keydown', onKey, true);
-      showNext();                                     // back to the Next unit panel
     }
     doc.addEventListener('keydown', onKey, true);
-    box.querySelector('.cv-close').addEventListener('click', close);
+    var cb = box.querySelector('.cv-close');
+    if (cb) cb.addEventListener('click', close);
     // v1.638: the certificate shown after Generate / on a locked worksheet — straight back to the job
     var jb = box.querySelector('.cv-job');
     if (jb) jb.addEventListener('click', function () { global.location.href = opts.jobUrl; });
@@ -785,163 +750,22 @@
       if (!closed) say('This PDF could not be shown here (' + (e && e.message ? e.message : e) + '). Use Share to open it in Files.');
     });
   }
-  function showNext() {
-    var r = remainingUnits();
-    if (!r) return false;
-    var items = r.units.map(function (u, k) {
-      var l2 = [u.serial ? 'SN ' + u.serial : 'no serial', u.location].filter(Boolean).join(' · ');
-      return '<button type="button" class="lcp-item" data-lcn="' + k + '"><div class="lcp-l1">' + esc(u.model || '(no model)') +
-        (u.started ? '<span class="lcp-tag started">started</span>' : '') +
-        (u.sheet ? '<span class="lcp-tag">' + esc(u.sheet) + '</span>' : '<span class="lcp-tag">choose worksheet</span>') +
-        '</div><div class="lcp-l2">' + esc(l2) + '</div></button>';
-    }).join('');
-    var head = r.units.length ? 'Next unit — ' + r.ref + ' · ' + r.units.length + ' left' : r.ref + ' — nothing left to do ✓';
-    var sub = r.units.length ? 'Tap the unit you are at.' : 'Every unit on this job is done or not required. Save the job pack from the job list.';
-    var p = panel('lcNextPanel', head, sub, items,
-      '<button type="button" data-lcp="stay">Stay here</button><button type="button" class="primary" data-lcp="list">Job list</button>');
-    var stay = p.querySelector('[data-lcp="stay"]');
-    stay.addEventListener('click', function () {
-      if (stay.getAttribute('data-cert')) { viewThisCert(Number(stay.getAttribute('data-cert'))); return; }
-      closePanel('lcNextPanel');
-    });
-    // v1.615: this unit's certificate stored → View certificate instead of Stay here
-    thisUnitCert().then(function (rec) {
-      if (!rec || !stay.isConnected) return;
-      stay.setAttribute('data-cert', String(rec.id));
-      stay.textContent = 'View worksheet PDF';
-      stay.setAttribute('data-lcp', 'view');
-    });
-    p.querySelector('[data-lcp="list"]').addEventListener('click', function () {
-      if (!okToLeave()) return;
-      global.location.href = 'calibration.html#job=' + encodeURIComponent(r.ref);
-    });
-    Array.prototype.forEach.call(p.querySelectorAll('[data-lcn]'), function (b) {
-      b.addEventListener('click', function () {
-        var u = r.units[Number(b.getAttribute('data-lcn'))];
-        if (!u || !okToLeave()) return;
-        global.location.href = openUnitUrl(r.ref, u.serial);
-      });
-    });
-    return true;
-  }
-  function installNext() {
-    // the certificate PDF has gone out (saved, shared or downloaded)
-    global.addEventListener('labcal-file-delivered', function (e) {
-      var d = (e && e.detail) || {};
-      if (d.certIds || !/\.pdf$/i.test(String(d.filename || ''))) return;   // merged files / Excel: no
-      // v1.638: with the certificate lock on, labcal_certlock.js shows the certificate instead
-      try { if (global.LabCalCertLock && global.LabCalCertLock.enabled() && global.LabCalCertLock.isPageLocked()) return; } catch (e2) {}
-      global.setTimeout(showNext, 350);
-    });
-    // Save to job list (the engineer's own tap, when it worked)
-    doc.addEventListener('click', function (e) {
-      var b = e.target && e.target.closest && e.target.closest('#syncJobBtn');
-      if (!b || !e.isTrusted) return;
-      global.setTimeout(function () { if (/✓/.test(b.textContent)) showNext(); }, 60);
-    });
-    doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closePanel('lcNextPanel'); closePanel('lcHistPanel'); closeUnits(); } });
+  function installEscape() {
+    doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closePanel('lcHistPanel'); closeUnits(); } });
   }
 
-  // ---- v1.582 (Radek): tidy More… menu -------------------------------------
-  // The page's own buttons (with their own handlers) are moved, not copied,
-  // into a drop-down list in groups. Nothing they do is changed.
-  var MENU_GROUPS = [
-    { name: 'This unit', test: /loadLocal/ },
-    { name: 'Files & print', test: /generateExcel|excelImportFile|saveBackupToFile|backupRestoreFile|window\.print/ },
-    { name: 'Set-up', test: /offsetFile|jobsheetFile/ },
-    { name: 'Other', test: null },
-    { name: 'Start again', test: /startNewCalibration|clearForm/, cls: 'lcm-danger' }
-  ];
-  function menuGroupOf(b) {
-    var key = (b.getAttribute('onclick') || '') + ' ' + (b.id || '');
-    for (var g = 0; g < MENU_GROUPS.length; g++) if (MENU_GROUPS[g].test && MENU_GROUPS[g].test.test(key)) return g;
-    return 3;
-  }
-  function menuOpen() { var m = doc.getElementById('moreTools'); return !!(m && m.style.display !== 'none'); }
-  function placeMenu() {
+  // ---- v1.652 (Radek, 16 Dec 2026): no More… menu on any worksheet --------
+  // The list (Excel, Print, Load offsets, Load saved, Start new…) was for
+  // testing and is not used. Change worksheet… stays, as its own button. The
+  // old buttons stay in the page, hidden, so nothing that refers to them breaks.
+  function hideMore() {
     var m = doc.getElementById('moreTools'), b = doc.getElementById('moreToolsBtn');
-    if (!m || !b) return;
-    var r = b.getBoundingClientRect();
-    var w = Math.min(270, global.innerWidth - 16);
-    var left = Math.max(8, Math.min(r.left, global.innerWidth - w - 8));
-    m.style.top = Math.round(r.bottom + 6) + 'px';
-    m.style.left = Math.round(left) + 'px';
-    m.style.maxHeight = Math.max(160, global.innerHeight - r.bottom - 16) + 'px';
-    // v1.618: the glass toolbar (backdrop-filter) makes "fixed" count from the
-    // toolbar, not the screen, so the list landed ~100 px to the right — off
-    // screen once Check certificate widened the bar. Correct by where it went.
-    var got = m.getBoundingClientRect();
-    if (got.width) {
-      var dx = got.left - left, dy = got.top - (r.bottom + 6);
-      if (Math.abs(dx) > 0.5) m.style.left = Math.round(left - dx) + 'px';
-      if (Math.abs(dy) > 0.5) m.style.top = Math.round(r.bottom + 6 - dy) + 'px';
-    }
-  }
-  function setMenu(open) {
-    var m = doc.getElementById('moreTools'), b = doc.getElementById('moreToolsBtn');
-    if (!m) return;
-    m.style.display = open ? 'block' : 'none';
-    if (b) b.setAttribute('aria-expanded', open ? 'true' : 'false');
-    if (open) placeMenu();
-  }
-  // v1.634 (Radek, 20 Nov 2026): the worksheet's More… list was for testing
-  // and is not used on site any more. On the calibration worksheets (the ones
-  // with Change worksheet…) More… is hidden and only Change worksheet… stays,
-  // as its own button. Nothing is removed: Settings → Worksheet menu → "Show
-  // the full More… menu" brings the old list back on this iPad.
-  var FULL_MORE_KEY = 'labcal.ui.fullMore';
-  function slimMore(m, b) {
-    var full = false;
-    try { full = global.localStorage.getItem(FULL_MORE_KEY) === '1'; } catch (e) {}
+    try { global.localStorage.removeItem('labcal.ui.fullMore'); global.localStorage.setItem('labcal.ui.moreTools', '0'); } catch (e) {}
     var cs = doc.getElementById('changeSheetBtn');
-    if (full || !cs || !b.parentNode) return;
-    setMenu(false);
-    cs.classList.add('lcChangeSheet');
-    b.parentNode.insertBefore(cs, b);   // moved — its onclick stays
-    b.style.display = 'none';
-    b.setAttribute('aria-hidden', 'true');
-  }
-  function installMoreMenu() {
-    var m = doc.getElementById('moreTools'), b = doc.getElementById('moreToolsBtn');
-    if (!m || !b || m.classList.contains('lcMenu')) return;
-    var btns = Array.prototype.filter.call(m.children, function (x) { return x.tagName === 'BUTTON'; });
-    var groups = MENU_GROUPS.map(function () { return []; });
-    btns.forEach(function (x) { groups[menuGroupOf(x)].push(x); });
-    groups.forEach(function (list, g) {
-      if (!list.length) return;
-      var box = doc.createElement('div');
-      box.className = 'lcm-group' + (MENU_GROUPS[g].cls ? ' ' + MENU_GROUPS[g].cls : '');
-      box.setAttribute('role', 'group');
-      box.setAttribute('aria-label', MENU_GROUPS[g].name);
-      var t = doc.createElement('div'); t.className = 'lcm-gt'; t.textContent = MENU_GROUPS[g].name;
-      box.appendChild(t);
-      list.forEach(function (x) { box.appendChild(x); });    // moved — handlers stay
-      m.appendChild(box);
-    });
-    m.classList.add('lcMenu');
-    m.setAttribute('role', 'menu');
-    b.setAttribute('aria-haspopup', 'true');
-    b.setAttribute('aria-controls', 'moreTools');
-    // The list no longer re-opens by itself on the next page load.
-    try { global.localStorage.setItem('labcal.ui.moreTools', '0'); } catch (e) {}
-    if (b.textContent !== 'More…') b.textContent = 'More…';
-    setMenu(false);
-    slimMore(m, b);
-    // The pages' onclick="toggleMoreTools()" now opens / closes the list.
-    global.toggleMoreTools = function () { setMenu(!menuOpen()); };
-    // choosing an item, tapping elsewhere or Escape closes it
-    m.addEventListener('click', function (e) {
-      if (e.target && e.target.closest && e.target.closest('button')) global.setTimeout(function () { setMenu(false); }, 0);
-    });
-    doc.addEventListener('click', function (e) {
-      if (!menuOpen()) return;
-      var t = e.target;
-      if (t && (m.contains(t) || b.contains(t))) return;
-      setMenu(false);
-    }, true);
-    doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menuOpen()) setMenu(false); });
-    global.addEventListener('resize', function () { if (menuOpen()) placeMenu(); });
-    global.addEventListener('scroll', function () { if (menuOpen()) placeMenu(); }, { passive: true });
+    if (cs && b && b.parentNode) { cs.classList.add('lcChangeSheet'); b.parentNode.insertBefore(cs, b); }   // moved — its onclick stays
+    if (m) m.style.display = 'none';
+    if (b) { b.style.display = 'none'; b.setAttribute('aria-hidden', 'true'); }
+    global.toggleMoreTools = function () {};
   }
 
   function install() {
@@ -960,7 +784,7 @@
     setBackLabel();
     global.setTimeout(setBackLabel, 600);
     doc.addEventListener('change', function (e) { if (e.target && (e.target.id === 'jobRef' || e.target.id === 'serial')) setBackLabel(); }, true);
-    if (!own) { installJobLine(bar); installHistLine(bar); installMoreMenu(); installNext(); }
+    if (!own) { installJobLine(bar); installHistLine(bar); hideMore(); installEscape(); }
     watchLabel(doc.getElementById('syncJobBtn'), 'Save');
     watchLabel(doc.getElementById('generateBtn'), 'PDF');
     // Only readings the ENGINEER typed count as work to protect — not values the
@@ -992,14 +816,12 @@
     _renderJobLine: renderJobLine,
     _renderHistLine: renderHistLine,
     showHistory: showHistory,
-    showNext: showNext,
     // v1.638: this unit's stored certificate, in LabCal (null = none stored)
     viewThisCertificate: function (opts) {
       return thisUnitCert().then(function (rec) { if (rec) viewThisCert(rec.id, opts); return rec; });
     },
     showUnits: showUnits,          // v1.600
     _neighbours: function () { var i = jobLineInfo(); return i ? neighbours(i) : null; },
-    _remaining: remainingUnits,
     _typed: function () { return userTyped; },
     markTyped: function () { userTyped = true; },   // v1.593: the time picker's taps count as the engineer's work
     _pushToJobList: pushToJobList
@@ -1305,24 +1127,35 @@
   }
 
   var panel = null, items = [];
+  function maxMinBad(el) { try { return !!(global.LabCalMaxMin && global.LabCalMaxMin.isBad(el)); } catch (e) { return false; } }
+  // v1.652: the label of a Max / Min pair without its last word ("… · Air Max" → "… · Air")
+  function pairLabel(maxEl) { return labelFor(maxEl).replace(/\s*(\u00b7\s*)?(Reference )?Max(?=\s|$)/, '').replace(/\s*\u00b7\s*$/, ''); }
   function done(it) {
+    if (maxMinBad(it.el)) return false;      // v1.652: filled in, but Max is lower than Min
     var v = String(it.el.value || '').trim();
     if (it.na && v.toUpperCase() === 'NA') return false;
     if (it.kind === 'empty') return v !== '' && (!it.el.dataset.decimals || formatOK(it.el));
+    if (it.kind === 'maxmin') { var mn = doc.getElementById(it.el.id === 'rtMax' ? 'rtMin' : it.el.id.replace(/_max$/, '_min')); return v !== '' && !!mn && String(mn.value || '').trim() !== ''; }
     return v !== '' && formatOK(it.el);
   }
   function refresh() {
     if (!panel) return;
-    var left = 0;
+    var left = 0, anyBad = false;
     items.forEach(function (it) {
       var ok = done(it);
       it.btn.classList.toggle('ok', ok);
+      var mm = maxMinBad(it.el);
+      if (mm) anyBad = true;
+      it.btn.classList.toggle('bad', mm);
+      if (it.kind !== 'maxmin') it.mm.textContent = mm ? ' \u2014 Max is lower than Min' : '';
       it.btn.setAttribute('aria-label', it.label + (ok ? ' — done' : ''));
       if (!ok) left++;
     });
     var h = panel.querySelector('.lcm-head');
     panel.classList.toggle('alldone', left === 0);
-    h.textContent = left === 0
+    panel.classList.toggle('maxmin', anyBad);
+    h.textContent = anyBad ? 'Max is lower than Min \u2014 correct the red fields. Tap a name to go to it.'
+      : left === 0
       ? 'All listed fields are filled in — tap Generate PDF again.'
       : left + ' field' + (left === 1 ? '' : 's') + ' to complete before the worksheet PDF can be made. Tap a name to go to it.';
   }
@@ -1376,6 +1209,8 @@
       '#lcMissing .lcm-item .why{color:#a0522d;font-size:12px;margin-left:6px}' +
       '#lcMissing .lcm-item.ok{border-color:#2e8b57;background:#e9f7ef;color:#174d2f;text-decoration:line-through}' +
       '#lcMissing .lcm-item.ok::before{content:"\\2713  ";text-decoration:none}' +
+      '#lcMissing.maxmin{border-color:#c8102e;background:#fdecee;color:#5c0612}' +
+      '#lcMissing .lcm-item.bad{background:#c8102e!important;border-color:#7d0a1c;color:#fff!important;font-weight:700}' +
       '.lcm-flash{outline:3px solid #d9a21b !important;outline-offset:2px}' +
       '@media print{#lcMissing,#lcMissingSpace{display:none}}';
     doc.head.appendChild(s);
@@ -1397,9 +1232,21 @@
         if (el && seen.indexOf(el) === -1) { seen.push(el); list.push({ el: el, kind: 'empty', label: x.label || '', na: !!x.na }); }
       });
       formatProblems().forEach(function (el) { if (seen.indexOf(el) === -1) { seen.push(el); list.push({ el: el, kind: 'format' }); } });
+      // v1.652: each Max / Min pair the wrong way round, named as such. The Display
+      // that LabCal works out from a Display cycle is empty only because of it.
+      (global.LabCalMaxMin ? global.LabCalMaxMin.badPairs() : []).forEach(function (p) {
+        var cyc = /^(af|al)_cycle_(.+)_max$/.exec(p.max.id);
+        list = list.filter(function (it) {
+          return it.el !== p.max && it.el !== p.min && !(cyc && it.el.id === cyc[1] + '_' + cyc[2] + '_display');
+        });
+        list.push({ el: p.max, kind: 'maxmin', label: pairLabel(p.max) + ' \u2014 Max is lower than Min' });
+      });
       if (!list.length) return false;
-      // page order
-      list.sort(function (a, b) { return a.el.compareDocumentPosition(b.el) & 4 ? -1 : 1; });
+      // Max lower than Min first (always in sight), then page order
+      list.sort(function (a, b) {
+        if ((a.kind === 'maxmin') !== (b.kind === 'maxmin')) return a.kind === 'maxmin' ? -1 : 1;
+        return a.el.compareDocumentPosition(b.el) & 4 ? -1 : 1;
+      });
       close();
       css();
       panel = doc.createElement('div');
@@ -1422,6 +1269,8 @@
           w.textContent = ph ? '(format ' + ph + ')' : '(wrong format)';
           b.appendChild(w);
         }
+        it.mm = doc.createElement('b');
+        b.appendChild(it.mm);
         b.addEventListener('click', function () { go(it.el); });
         box.appendChild(b);
         it.btn = b;
@@ -1453,6 +1302,76 @@
   global.addEventListener('resize', function () { if (panel) place(); });
 
   global.LabCalMissing = { show: show, close: close, labelFor: labelFor, isOpen: function () { return !!panel; } };
+})(typeof window !== 'undefined' ? window : this);
+
+/* v1.652 — Max lower than Min (Radek, 16 Dec 2026).
+ * Every pair of Max / Min fields on every worksheet (Reference, Display cycle,
+ * Room temperature): when Max is lower than Min both fields turn solid red at
+ * once and stay red until corrected, and so does the result that says
+ * "Max<Min!". Marked with an attribute of its own, so no other check can paint
+ * them green again. Looks only — never changes a value.
+ */
+(function (global) {
+  'use strict';
+  var doc = global.document;
+  if (!doc) return;
+  function num(el) {
+    var v = String(el.value || '').trim().replace(',', '.');
+    return /^-?\d+(\.\d*)?$/.test(v) ? Number(v) : null;
+  }
+  function partner(el) {
+    var id = (el && el.id) || '';
+    if (id === 'rtMax') return doc.getElementById('rtMin');
+    if (id === 'rtMin') return doc.getElementById('rtMax');
+    if (/^(af|al)_.+_max$/.test(id)) return doc.getElementById(id.replace(/_max$/, '_min'));
+    if (/^(af|al)_.+_min$/.test(id)) return doc.getElementById(id.replace(/_min$/, '_max'));
+    return null;
+  }
+  function badPairs() {
+    var out = [];
+    Array.prototype.forEach.call(doc.querySelectorAll('input[id$="_max"],#rtMax'), function (mx) {
+      var mn = partner(mx);
+      if (!mn || mx.disabled || mn.disabled) return;
+      var a = num(mx), b = num(mn);
+      if (a !== null && b !== null && a < b) out.push({ max: mx, min: mn });
+    });
+    return out;
+  }
+  function mark(el, on) { if (on) { if (!el.hasAttribute('data-lc-maxmin')) el.setAttribute('data-lc-maxmin', 'bad'); } else if (el.hasAttribute('data-lc-maxmin')) el.removeAttribute('data-lc-maxmin'); }
+  function paint() {
+    var keep = [];
+    badPairs().forEach(function (p) { keep.push(p.max, p.min); });
+    Array.prototype.forEach.call(doc.querySelectorAll('input.calc,input[readonly],#rtAvg,[id$="_avg"],[id$="_diff"]'), function (el) {
+      var t = el.value !== undefined ? el.value : el.textContent;
+      if (/^(Max<Min!|Max ≥ Min)$/.test(String(t || '').trim())) keep.push(el);
+    });
+    Array.prototype.forEach.call(doc.querySelectorAll('[data-lc-maxmin]'), function (el) { if (keep.indexOf(el) < 0) mark(el, false); });
+    keep.forEach(function (el) { mark(el, true); });
+  }
+  function isBad(el) {
+    return badPairs().some(function (p) { return p.max === el || p.min === el; });
+  }
+  function soon() { global.setTimeout(paint, 0); }
+  function start() {
+    var st = doc.createElement('style');
+    st.id = 'lcMaxMinStyle';
+    st.textContent = '[data-lc-maxmin="bad"]:not(#lc_):not(#lc_):not(#lc_){background:#c8102e!important;color:#fff!important;-webkit-text-fill-color:#fff!important;' +
+      'font-weight:700!important;border-color:#7d0a1c!important;box-shadow:0 0 0 2px #7d0a1c!important;text-decoration:none!important;opacity:1!important;transition:none!important}';
+    (doc.head || doc.documentElement).appendChild(st);
+    // the worksheet's own recalculation (also after readings are restored)
+    ['calculateAll', 'update'].forEach(function (fn) {
+      var own = global[fn];
+      if (typeof own !== 'function') return;
+      global[fn] = function () { try { return own.apply(this, arguments); } finally { paint(); } };
+    });
+    ['input', 'change', 'blur', 'click'].forEach(function (ev) { doc.addEventListener(ev, soon, true); });
+    global.addEventListener('pageshow', soon);
+    paint();
+    global.setTimeout(paint, 600);
+    global.setTimeout(paint, 2000);
+  }
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start); else start();
+  global.LabCalMaxMin = { badPairs: badPairs, isBad: isBad, paint: paint };
 })(typeof window !== 'undefined' ? window : this);
 
 /* v1.583 — checker's fields locked (Radek, 27 Sep 2026).

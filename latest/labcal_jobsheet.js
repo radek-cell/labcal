@@ -1,4 +1,4 @@
-(window.LabCalBuild = window.LabCalBuild || {})['labcal_jobsheet.js'] = 'v1.649';  // file version — see labcal_build.js
+(window.LabCalBuild = window.LabCalBuild || {})['labcal_jobsheet.js'] = 'v1.653';  // file version — see labcal_build.js
 /* ---------------------------------------------------------------------
    LabCal — shared jobsheet module
    ---------------------------------------------------------------------
@@ -1182,6 +1182,18 @@
     return true;
   }
 
+  // v1.651: progress is kept by serial number. When two units on the job share
+  // a serial ("Two units"), a void belongs only to the one whose worksheet was
+  // voided — the other must not follow it into Voided.
+  function voidForThis(js, d, p) {
+    if (!p || !p.voidClosed) return p;
+    var k = serialKey(d.serial);
+    var twins = (js.devices || []).filter(function (x) { return !x.duplicateMerged && serialKey(x.serial) === k; }).length;
+    if (twins < 2) return p;
+    var mine = (d.voids || []).some(function (v) { return v.at === p.voidClosed.at; });
+    return mine ? p : { done: p.done, doneAt: p.doneAt, certRef: p.certRef, detail: p.detail };
+  }
+
   function applyProgressToCurrent() {
     ensureUids();
     var js = current();
@@ -1194,8 +1206,10 @@
         // A duplicate is marked by the jobsheet itself, not by a progress
         // record, so it must not be cleared here.
         if (d.notRequired && !d.duplicateOf) { d.notRequired = false; d.notRequiredReason = ''; changed = true; }
+        if (d.voidClosed) { delete d.voidClosed; changed = true; }
         return;
       }
+      p = voidForThis(js, d, p);
       if (p.done && !d.done) {
         d.done = true;
         d.doneAt = p.doneAt || '';
@@ -1207,6 +1221,11 @@
       if (!!p.notRequired !== !!d.notRequired) {
         d.notRequired = !!p.notRequired;
         d.notRequiredReason = p.reason || '';
+        changed = true;
+      }
+      // v1.651: voided, no calibration needed
+      if (!!p.voidClosed !== !!d.voidClosed) {
+        if (p.voidClosed) d.voidClosed = p.voidClosed; else delete d.voidClosed;
         changed = true;
       }
     });
@@ -1234,12 +1253,14 @@
   }
 
   function progressOf(job) {
-    if (!job || !job.devices) return { total: 0, done: 0, notRequired: 0, outstanding: 0 };
+    // v1.651: notRequired counts every unit that needs no calibration; voided =
+    // how many of those are in Voided (a voided worksheet, no new one needed).
+    if (!job || !job.devices) return { total: 0, done: 0, notRequired: 0, voided: 0, outstanding: 0 };
     // A row folded into its twin is not a unit — it must not be counted.
     var devices = job.devices.filter(function (d) { return !d.duplicateMerged; });
-    var today = todayIso(), out = { total: devices.length, done: 0, today: 0, earlier: 0, started: 0, notRequired: 0, outstanding: 0 };
+    var today = todayIso(), out = { total: devices.length, done: 0, today: 0, earlier: 0, started: 0, notRequired: 0, voided: 0, outstanding: 0 };
     devices.forEach(function (d) {
-      if (d.notRequired && !d.done) { out.notRequired++; return; }
+      if (d.notRequired && !d.done) { out.notRequired++; if (isVoidClosed(d)) out.voided++; return; }
       if (d.done) {
         out.done++;
         if (String(d.doneAt || '').slice(0, 10) === today) out.today++; else out.earlier++;
@@ -1260,8 +1281,10 @@
     copy.devices.forEach(function (d) {
       var p = prog[serialKey(d.serial)];
       if (!p) return;
+      p = voidForThis(copy, d, p);
       if (p.done && !d.done) { d.done = true; d.doneAt = p.doneAt || ''; }
       if (!!p.notRequired !== !!d.notRequired && !d.duplicateOf) d.notRequired = !!p.notRequired;
+      if (p.voidClosed) d.voidClosed = p.voidClosed; else delete d.voidClosed;
     });
     return copy;
   }
@@ -1299,7 +1322,7 @@
         department: j.department || '', fileName: j.fileName || '',
         openedAt: j.openedAt || '', firstDay: days[0], lastDay: days[days.length - 1],
         multiDay: days.length > 1, days: days,
-        total: p.total, done: p.done, notRequired: p.notRequired, outstanding: p.outstanding,
+        total: p.total, done: p.done, notRequired: p.notRequired, voided: p.voided, outstanding: p.outstanding,
         started: p.started
       };
     }).filter(Boolean).sort(function (a, b) { return (b.openedAt || '') < (a.openedAt || '') ? -1 : 1; });
@@ -1332,7 +1355,7 @@
         key: k, callNumber: j.callNumber || '', customer: j.customer || '',
         department: j.department || '', openedAt: j.openedAt || '',
         firstDay: days[0], lastDay: last, days: days,
-        total: p.total, done: p.done, notRequired: p.notRequired, outstanding: p.outstanding,
+        total: p.total, done: p.done, notRequired: p.notRequired, voided: p.voided, outstanding: p.outstanding,
         started: p.started, notAdded: pc.hasSheet ? pc.remaining : 0, left: left
       };
     }).filter(Boolean).sort(function (a, b) { return a.lastDay < b.lastDay ? 1 : -1; });
@@ -1353,7 +1376,7 @@
         key: k, callNumber: j.callNumber || '', customer: j.customer || '',
         department: j.department || '', address: j.address || '', fileName: j.fileName || '',
         openedAt: j.openedAt || '', monthDays: days, firstDay: days[0], lastDay: days[days.length - 1],
-        total: p.total, done: p.done, notRequired: p.notRequired, outstanding: p.outstanding,
+        total: p.total, done: p.done, notRequired: p.notRequired, voided: p.voided, outstanding: p.outstanding,
         started: p.started
       };
     }).filter(Boolean).sort(function (a, b) {
@@ -1828,6 +1851,9 @@
   function canRemove(d, js) {
     js = js || current();
     if (!d || d.done) return false;
+    // v1.651: a voided worksheet belongs to this unit — taking the unit off the
+    // job would leave that record without its unit. "Not required" settles it.
+    if (d.voidClosed || (d.voids && d.voids.length)) return false;
     if (d.addedManually) return true;
     if (!js || !js.sheetUnits) return false;
     if (d.fromSheet || d.pid) return true;
@@ -1948,6 +1974,8 @@
         d.done = was.done; d.doneAt = was.doneAt; d.certRef = was.certRef; d.detail = was.detail || '';
         d.notRequired = was.notRequired; d.notRequiredReason = was.notRequiredReason;
         d.carriedOver = was.carriedOver;
+        if (was.voids) d.voids = was.voids;                  // v1.651: the unit's void history
+        if (was.voidClosed) d.voidClosed = was.voidClosed;
         d.duplicateRestored = d.duplicateRestored || was.duplicateRestored;
         d.edited = d.edited || was.edited;
         d.editedAt = d.editedAt || was.editedAt;
@@ -2070,6 +2098,7 @@
       var lk = link();
       if (lk && lk.uid && lk.uid === hit.uid) { lk.sheet = extra.sheet; setLink(lk); }
     }
+    if (hit.voidClosed) { delete hit.voidClosed; hit.notRequired = false; hit.notRequiredReason = ''; }   // v1.651: calibrated after all
     hit.done = true;
     hit.doneAt = new Date().toISOString();
     // v1.617: this certificate is the current one — whatever made the old one
@@ -2193,7 +2222,32 @@
   // readings stay (the engineer decides whether to clear them); the next
   // certificate gets a NEW number (labcal_certno.js). A short history of the
   // voids stays on the unit (d.voids) for the job page.
-  // info: { certRef, reason, at }  →  true when a unit was reset
+  // v1.651 (Radek, 15 Dec 2026): the WORKSHEET is voided, not the unit. After
+  // the reason LabCal asks whether the unit still needs a calibration:
+  //   info.needed !== false → back to TO DO, as before;
+  //   info.needed === false → the unit goes to VOIDED: frozen, nothing left to
+  //     do on it. d.voidClosed marks it. It is ALSO stored as notRequired, so
+  //     every count of what is left, Live probes, Next unit, LabCal Office and
+  //     a colleague's older LabCal treat it as settled without knowing the new
+  //     mark. calibrateAgain() is the way back.
+  // info: { certRef, reason, at, needed }  →  true when a unit was reset
+  function liveUnit(js, serial, uid) {
+    var live = ((js && js.devices) || []).filter(function (d) { return !d.duplicateMerged; });
+    return (uid ? live.filter(function (x) { return x.uid === uid; })[0] : null) ||
+      live.filter(function (x) { return serialKey(x.serial) && serialKey(x.serial) === serialKey(serial); })[0] || null;
+  }
+  // only when the voided certificate is the one the unit stands on (a voided
+  // old revision, or another unit's certificate, changes nothing on the unit)
+  function voidHits(d, certRef) { return !!d && (!certRef || !d.certRef || normCert(d.certRef) === normCert(certRef)); }
+  // The unit a void of this worksheet would reset, or null. Looks only.
+  function voidTarget(jobRef, serial, uid, certRef) {
+    var ref = String(jobRef || '').trim(), js = current();
+    if (ref && (!js || jobKey(js.callNumber) !== jobKey(ref))) js = jobByRef(ref);
+    var d = liveUnit(js, serial, uid);
+    return voidHits(d, certRef) ? d : null;
+  }
+  function isVoidClosed(d) { return !!(d && !d.done && d.voidClosed); }
+
   function voidUnit(jobRef, serial, uid, info) {
     info = info || {};
     var ref = String(jobRef || '').trim();
@@ -2202,22 +2256,23 @@
       return withJob(ref, function () { return voidUnit(jobRef, serial, uid, info); });
     }
     var js = current(); if (!js) return false;
-    var live = (js.devices || []).filter(function (d) { return !d.duplicateMerged; });
-    var d = (uid ? live.filter(function (x) { return x.uid === uid; })[0] : null) ||
-      live.filter(function (x) { return serialKey(x.serial) && serialKey(x.serial) === serialKey(serial); })[0];
-    if (!d) return false;
-    // only when the voided certificate is the one the unit stands on (a voided
-    // old revision, or another unit's certificate, changes nothing here)
-    var mine = !info.certRef || !d.certRef || normCert(d.certRef) === normCert(info.certRef);
-    if (!mine) return false;
+    var d = liveUnit(js, serial, uid);
+    if (!voidHits(d, info.certRef)) return false;
     var at = info.at || new Date().toISOString();
-    d.voids = (d.voids || []).concat([{ certRef: info.certRef || d.certRef || '', reason: info.reason || '', at: at }]);
+    var no = info.certRef || d.certRef || '';
+    d.voids = (d.voids || []).concat([{ certRef: no, reason: info.reason || '', at: at }]);
     d.done = false;
     d.doneAt = '';
     d.certRef = '';
     d.detail = '';
     d.certPrint = '';
-    delete d.reissue; delete d.reopen; delete d.carriedOver;
+    delete d.reissue; delete d.reopen; delete d.carriedOver; delete d.voidClosed;
+    var close = info.needed === false && !!serialKey(d.serial);
+    if (close) {
+      d.voidClosed = { certRef: no, reason: info.reason || '', at: at };
+      d.notRequired = true;
+      d.notRequiredReason = 'Voided' + (no ? ' ' + no : '') + (info.reason ? ' (' + info.reason + ')' : '') + ' - no calibration needed';
+    }
     writeJson(KEY_CURRENT, js);
     saveActiveJob();
     // the progress record (keyed by serial) must not put the tick back
@@ -2229,10 +2284,59 @@
       if (job[k].notRequired) { job[k].done = false; job[k].doneAt = ''; job[k].certRef = ''; job[k].detail = ''; }
       else delete job[k];
     });
+    if (close) job[serialKey(d.serial)] = { done: false, doneAt: '', certRef: '', detail: '', notRequired: true,
+      notRequiredAt: at, reason: d.notRequiredReason, voidClosed: d.voidClosed };
     all[String(js.callNumber || '')] = job;
     writeJson(KEY_PROGRESS, all);
     announce();
     return true;
+  }
+
+  // v1.651: "Calibrate again" on a unit in Voided → back to TO DO. The voided
+  // worksheet stays voided and its number held; the next one gets a new number.
+  function calibrateAgain(jobRef, serial, uid) {
+    var ref = String(jobRef || '').trim();
+    if (ref && jobKey((current() || {}).callNumber) !== jobKey(ref)) {
+      if (!jobsStore()[jobKey(ref)]) return false;
+      return withJob(ref, function () { return calibrateAgain(jobRef, serial, uid); });
+    }
+    var js = current(), d = liveUnit(js, serial, uid);
+    if (!isVoidClosed(d)) return false;
+    delete d.voidClosed;
+    d.notRequired = false;
+    d.notRequiredReason = '';
+    writeJson(KEY_CURRENT, js);
+    saveActiveJob();
+    var all = progressStore(), job = all[String(js.callNumber || '')] || {}, k = serialKey(d.serial);
+    if (job[k] && job[k].voidClosed) { delete job[k]; all[String(js.callNumber || '')] = job; writeJson(KEY_PROGRESS, all); }
+    announce();
+    return true;
+  }
+
+  // v1.651: the saved readings of one unit on one job — on every worksheet form,
+  // with the times / probes Live probes keeps for it.
+  function readingKeys(jobRef, serial) {
+    var out = { units: [], live: [] }, s = null, want = refKey(jobRef), sk = serialKey(serial);
+    try { s = global.localStorage; } catch (e) {}
+    if (!s || !want || !sk) return out;
+    for (var i = 0; i < s.length; i++) {
+      var k = s.key(i);
+      if (!k || jobOfStorageKey(k) !== want) continue;
+      if (k.indexOf(UNIT_PREFIX) === 0) {
+        if (serialKey(k.slice(UNIT_PREFIX.length).split('.').slice(2).join('.')) === sk) out.units.push(k);
+      } else if (serialKey(k.split('|').slice(1).join('|')) === sk) out.live.push(k);
+    }
+    return out;
+  }
+  function hasReadings(jobRef, serial) { return readingKeys(jobRef, serial).units.length > 0; }
+  // "Start empty". Refused (false) while the unit's worksheet is open in another
+  // tab: that tab would save the old readings straight back.
+  function clearReadings(jobRef, serial) {
+    try { if (global.LabCalTabLock && global.LabCalTabLock.holder(jobRef, serial)) return false; } catch (e) {}
+    var r = readingKeys(jobRef, serial);
+    try { r.units.concat(r.live).forEach(function (k) { global.localStorage.removeItem(k); }); } catch (e) { return false; }
+    announce();
+    return !hasReadings(jobRef, serial);
   }
   function normCert(v) { return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
 
@@ -2255,9 +2359,9 @@
     var js = current();
     if (!js) return { total: 0, done: 0, today: 0, earlier: 0, started: 0 };
     var devices = js.devices.filter(function (d) { return !d.duplicateMerged; });
-    var today = todayIso(), out = { total: devices.length, done: 0, today: 0, earlier: 0, started: 0, notRequired: 0, outstanding: 0 };
+    var today = todayIso(), out = { total: devices.length, done: 0, today: 0, earlier: 0, started: 0, notRequired: 0, voided: 0, outstanding: 0 };
     devices.forEach(function (d) {
-      if (d.notRequired && !d.done) { out.notRequired++; return; }
+      if (d.notRequired && !d.done) { out.notRequired++; if (isVoidClosed(d)) out.voided++; return; }
       if (d.done) {
         out.done++;
         if (String(d.doneAt || '').slice(0, 10) === today) out.today++;
@@ -2547,6 +2651,11 @@
     certLockFor: certLockFor,          // v1.638
     reopenUnit: reopenUnit,            // v1.638
     voidUnit: voidUnit,                // v1.643
+    voidTarget: voidTarget,            // v1.651
+    isVoidClosed: isVoidClosed,
+    calibrateAgain: calibrateAgain,
+    hasReadings: hasReadings,
+    clearReadings: clearReadings,
     arrivedFromList: arrivedFromList,
     progress: progress,
     isStarted: isStarted,

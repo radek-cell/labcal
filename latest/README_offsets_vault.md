@@ -3,6 +3,41 @@
 Load each offsets file **once, on the home page**. Every worksheet then picks it
 up automatically until the reference thermometer's certificate expires.
 
+## v1.653 — Cycle start picker: the "busy" note shows only this day
+
+- The note **"Thermometer … busy: …"** in the AF / AL Cycle start picker now lists only the measurements of **this worksheet's day** (plus up to 5 h past midnight), the same as the "Thermometer — today" strip under the timing band. Until 1.652 it listed every measurement that thermometer had ever made, on any day and any job, shown as a time of day only — a long wall of text that looked like the thermometer was busy all day.
+- Full serial numbers stay in the note, as before.
+- Grey hours / minutes, the clash stop and **Earliest** are unchanged: they always used the full date and time.
+- No change to any calculation, tolerance, rounding, worksheet numbering, validation or PDF.
+
+## v1.652 — Max lower than Min in red, no Next unit, no More…, text PDF only
+
+- **Max lower than Min**: both fields turn solid red at once, on every worksheet, and stay red after Check worksheet / Generate PDF (until 1.651 the check painted them green again). The yellow list names the pair: *"… — Max is lower than Min"*. Equal values are fine, as before.
+- **Cloud Temp**: room temperature Max lower than Min now stops Check, PDF and Excel, as on the other worksheets.
+- **After Generate** the viewer has **Share** and **Back to job** only. The "Next unit" button and panel are gone; the next unit is opened from the job page or the unit list.
+- **No More… button** on any worksheet, and no switch for it in Settings. *Change worksheet…* stays on the toolbar. Offsets are loaded on the LabCal home page → Settings.
+- **Worksheet PDF is always text.** The choice is gone from Settings. The old image route is kept only for the case when the text PDF cannot be made.
+- **PDF**: the blue / green Max and Min marks sit under the digits, no longer across them. Nothing else on the page moved.
+- Calculations, tolerances, rounding and numbering: no change.
+
+## v1.651 — Job page in three sections: To do / Done / Voided
+
+- **List:** **To do** on top (blue), **Done** (green bar, folds as before, with "not required" under it), **Voided** (red) at the bottom. **Board:** the same colours; Voided is a red strip under the columns, only when there is one.
+- **The worksheet is voided, not the unit.** Void now asks, after the reason: *"Does this unit still need a calibration?"* **Yes** → To do, and when readings are saved for the unit: **Start empty** or **Keep readings** (until 1.650 they were always kept). **No** → the unit goes to **Voided** and is not left to do. Then the PIN, as before.
+- A unit in **Voided** is frozen: only **View voided PDF** and **Calibrate again** (back to To do; the new worksheet gets a new number). The voided worksheet stays voided for ever and its number is never used again — unchanged.
+- **Done:** the worksheet type is shown with a lock and cannot be changed. **To do:** Open, ✕, Edit, Remove. A unit that has a voided worksheet cannot be removed from the job (✕ Not required can be used).
+- **View** of a voided worksheet shows a copy crossed out in red with the reason, like the job pack's merged PDF, under a red bar. The stored PDF is not changed.
+- Job summary PDF: status **Voided** and "N voided". Counters, calendar, Live probes, Next unit, the units list on a worksheet, Select units and Combine packs know it. An older backup no longer puts the tick back on a unit in Voided.
+- Job pack checklist: such a unit keeps the status `not required` (so LabCal Office and older LabCal read it), the reason says *"Voided RZ… (…) - no calibration needed"*, plus a new field `voidClosed`.
+- Units voided by an earlier version stay in To do, as that version left them.
+- No change to any calculation, tolerance, rounding, worksheet numbering or worksheet PDF layout.
+
+## v1.650 — Room temperature warning at 18–28 °C, as in the calibration procedures
+
+- The calibration procedures (CAL02 step 8, CAL03, CAL04) say the room must not go **above 28 °C or below 18 °C** at any time during the calibration. LabCal warned only when the **average** was outside 15–35 °C (v1.610). Now all seven worksheets warn under Average when **Max is above 28.0** (*"⚠ Max 28.4 °C — above 28 °C"*) or **Min is below 18.0** (*"⚠ Min 17.2 °C — below 18 °C"*). Exactly 28.0 and 18.0 are fine.
+- Max − Min over 3 °C warns as before.
+- Still advisory: nothing is blocked, the average is calculated as before, the note is never on the PDF. No change to any calibration calculation, tolerance, rounding, numbering, storage or PDF.
+
 ## v1.649 — "certificate" → "worksheet" wording
 
 - The finished LabCal document is a **Calibration / Verification Worksheet**, not a certificate (decision with Quality, 10 Dec 2026). Screens, buttons, messages and the words LabCal prints now say **worksheet**; where that could be mistaken for the form on the screen they say **worksheet PDF**. RZ…-001 is the **worksheet number**. "Check certificate" → **Check worksheet**, "certified" unit → **completed**.

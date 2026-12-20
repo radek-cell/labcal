@@ -1,4 +1,4 @@
-(window.LabCalBuild = window.LabCalBuild || {})['labcal_jobpack.js'] = 'v1.649';  // file version — see labcal_build.js
+(window.LabCalBuild = window.LabCalBuild || {})['labcal_jobpack.js'] = 'v1.653';  // file version — see labcal_build.js
 /* ---------------------------------------------------------------------
    LabCal — job pack & certificate check (v1.550)
    ---------------------------------------------------------------------
@@ -375,7 +375,10 @@
             n: i + 1, uid: d.uid || '', model: d.model || d.equipment || '', serial: d.serial || '', location: d.location || '',
             // v1.586: what "Combine job packs" needs to rebuild the job summary
             sheet: d.sheet || '', reason: (d.notRequired && !d.done) ? (d.notRequiredReason || d.reason || '') : '', detail: d.detail || '',
+            // v1.651: a unit in Voided keeps the status 'not required' (LabCal Office
+            // and older LabCal know it; the reason says it was voided) + its own mark
             status: d.done ? (isVerification(d.certRef) ? 'verified' : 'calibrated') : (d.notRequired ? 'not required' : 'to do'),
+            voidClosed: (d.voidClosed && !d.done) ? d.voidClosed : null,
             certificate: rec ? { file: certFile[rec.id], certRef: rec.certRef || '', rev: rec.rev || 1,
                                  sha256: rec.sha256 || '', savedAt: rec.savedAt || '', sheet: rec.sheet || '' } : null
           });
@@ -443,9 +446,13 @@
       function who(d) {
         return [d.model || d.equipment || '', d.serial || 'no serial', d.location || ''].filter(Boolean).join(' · ');
       }
-      var notDone = [], noCert = [], oldSerial = [], revised = [], verified = [], notReq = [];
+      var notDone = [], noCert = [], oldSerial = [], revised = [], verified = [], notReq = [], voidClosed = [];
       devices.forEach(function (d, i) {
         var rec = recOf[i];
+        if (d.voidClosed && !d.done) {   // v1.651
+          voidClosed.push(who(d) + (d.voidClosed.certRef ? ' — ' + d.voidClosed.certRef : '') + (d.voidClosed.reason ? ' — ' + d.voidClosed.reason : ''));
+          return;
+        }
         if (d.notRequired && !d.done) {
           notReq.push(who(d) + ((d.notRequiredReason || d.reason) ? ' — ' + (d.notRequiredReason || d.reason) : ''));
           return;
@@ -483,6 +490,7 @@
         return [r.model || '', r.serial || 'no serial', r.certRef || r.filename || ''].filter(Boolean).join(' · ') + (r.voidReason ? ' — ' + r.voidReason : '');
       }), '1 VOIDED worksheet — goes in the pack marked VOIDED, and crossed out in red in the merged PDF', '# VOIDED worksheets — go in the pack marked VOIDED, and crossed out in red in the merged PDF');
       add('info', notReq, '1 unit marked not required', '# units marked not required');
+      add('info', voidClosed, '1 unit in Voided — no calibration needed', '# units in Voided — no calibration needed');
       return {
         ref: ref, total: devices.length, certificates: certs.length, voided: voidedList.length,
         warn: items.filter(function (x) { return x.level === 'warn'; }).length,
@@ -710,6 +718,7 @@
         if (!U.sheet && (u.sheet || (u.certificate && u.certificate.sheet))) U.sheet = u.sheet || u.certificate.sheet;
         U.statuses.push(u.status || '');
         if (u.reason) U.reasons.push(u.reason);
+        if (u.voidClosed && !U.voidClosed) U.voidClosed = u.voidClosed;   // v1.651
         if (u.detail) U.details.push(u.detail);
         var c = u.certificate;
         if (!c || !c.file) return;
@@ -756,6 +765,7 @@
         U.status = opts.length ? (isVerification(opts[0].certRef) ? 'verified' : 'calibrated')
                  : (st.indexOf('not required') !== -1 ? 'not required' : 'to do');
         U.reason = U.reasons[0] || '';
+        if (U.status !== 'not required') U.voidClosed = null;
         U.detail = U.details[0] || '';
         if (opts.length > 1) {
           var newest = opts.slice().sort(function (a, b) { return String(a.savedAt) < String(b.savedAt) ? 1 : -1; })[0];
@@ -809,11 +819,11 @@
       var ch = chosen.filter(function (x) { return x.ui === ui; })[0];
       return { model: U.model, serial: U.serial, location: U.location, sheet: (ch && ch.o.sheet) || U.sheet,
                done: !!ch, certRef: ch ? ch.o.certRef : '', detail: U.detail,
-               notRequired: !ch && U.status === 'not required', notRequiredReason: U.reason };
+               notRequired: !ch && U.status === 'not required', notRequiredReason: U.reason, voidClosed: ch ? null : (U.voidClosed || null) };
     }) };
     var done = job.devices.filter(function (d) { return d.done; }).length;
     var notReq = job.devices.filter(function (d) { return d.notRequired; }).length;
-    var progress = { total: job.devices.length, done: done, notRequired: notReq, outstanding: job.devices.length - done - notReq };
+    var progress = { total: job.devices.length, done: done, notRequired: notReq, voided: job.devices.filter(function (d) { return d.voidClosed; }).length, outstanding: job.devices.length - done - notReq };
     var summary = null;
     try { if (V && V.blobJobSummary && global.jspdf) summary = V.blobJobSummary(job, progress); }
     catch (e) { console.warn('Combined job summary not built:', e); }
@@ -848,7 +858,7 @@
       plan.units.forEach(function (U, ui) {
         var ch = chosen.filter(function (x) { return x.ui === ui; })[0];
         units.push({ n: ui + 1, uid: '', model: U.model, serial: U.serial, location: U.location, sheet: (ch && ch.o.sheet) || U.sheet,
-          reason: U.reason, detail: U.detail, status: U.status,
+          reason: U.reason, detail: U.detail, status: U.status, voidClosed: U.voidClosed || null,
           certificate: ch ? { file: fileOf[ui], certRef: ch.o.certRef, rev: ch.o.rev, sha256: ch.o.actual || ch.o.sha256, savedAt: ch.o.savedAt,
                               sheet: ch.o.sheet, fromPack: ch.o.packLabel, engineer: ch.o.engineer } : null });
       });

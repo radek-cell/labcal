@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta name="labcal-build" content="v1.649">
+<meta name="labcal-build" content="v1.653">
 <script src="labcal_build.js"></script>
 <script src="labcal_errlog.js"></script>
 <script src="labcal_shell.js"></script>  <!-- v1.619: side menu -->
@@ -414,7 +414,7 @@ function refreshOffsetWarning(){
     banner.style.display='block';
     banner.textContent=lastOffsetRaw && Object.keys(PROBES).length
       ? `⚠ Fluke & Comark probe offsets expired ${monthYearDisplay(lastOffsetRaw.validUntil)}. The reference thermometer needs recalibrating — load a current file on the LabCal home page before generating a worksheet PDF.`
-      : '⚠ No Fluke & Comark probe offsets available. Load them once on the LabCal home page (they are then remembered for every worksheet), or use "Load offsets" here.';
+      : '⚠ No Fluke & Comark probe offsets available. Load them once on the LabCal home page (they are then remembered for every worksheet).';
   } else {
     // Still valid — but give plenty of notice before the certificate runs out.
     const daysLeft = window.LabCalOffsets ? LabCalOffsets.daysLeft(lastOffsetRaw&&lastOffsetRaw.validUntil) : null;
@@ -1122,13 +1122,16 @@ function updateToleranceStatus(idx, needed){
   checkToleranceBanner();
 }
 // v1.610 — room temperature advisory warnings (do NOT block save/PDF, never change the average).
-// Average outside 15.0–35.0 °C, or Max − Min spread above 3.0 °C, shows an amber note under Average.
+// v1.650 — limits as in the calibration procedures (CAL02 step 8, CAL03, CAL04): the room must stay within 18–28 °C for the
+// whole calibration, so Max above 28.0 or Min below 18.0 (was: average outside 15–35 °C), or Max − Min above 3.0 °C,
+// shows an amber note under Average.
 function roomTempLimitWarn(rmax,rmin,avg){
   const el=document.getElementById('rtLimitWarn');
   const avgEl=document.getElementById('rtAvg');
   const msgs=[];
   if(rmax!==null && rmin!==null && rmax>=rmin){
-    if(avg!==null && Number.isFinite(avg) && (avg<15 || avg>35)) msgs.push('⚠ Avg outside 15–35 °C');
+    if(rmax>28) msgs.push('⚠ Max '+rmax.toFixed(1)+' °C — above 28 °C');
+    if(rmin<18) msgs.push('⚠ Min '+rmin.toFixed(1)+' °C — below 18 °C');
     const spread=Math.round((rmax-rmin)*10)/10;
     if(spread>3) msgs.push('⚠ Max−Min '+spread.toFixed(1)+' °C (over 3 °C)');
   }
@@ -1168,6 +1171,14 @@ function validateDecimals(show=true){
   document.querySelectorAll('[data-decimals]').forEach(el=>{ if(!el.disabled && !decimalOK(el)) bad.push(el); });
   if(bad.length && show){ if(!(window.LabCalMissing && LabCalMissing.show([]))){ alert('Please correct highlighted fields — use the exact number of decimal places shown (e.g. xx.x).'); bad[0].focus(); } }
   return bad.length===0;
+}
+// v1.652: as on every other worksheet — no PDF while room temperature Max is lower than Min
+function roomTempOrderOK(){
+  const max=n('rtMax'), min=n('rtMin');
+  if(max===null || min===null || max>=min) return true;
+  alert('Room temperature Max must be greater than or equal to Min. Please correct the values.');
+  document.getElementById('rtMax')?.focus();
+  return false;
 }
 function validatePointsComplete(show=true){
   document.querySelectorAll('.reqMissing').forEach(el=>el.classList.remove('reqMissing'));
@@ -1896,6 +1907,7 @@ function checkCertificate(){
   if(!offsetsAreCurrent()){ alert('The digital reference thermometer / probe offsets are not currently valid (missing, not loaded, or expired). Load a current offsets file before generating a worksheet PDF.'); return false; }
   if(refUkasExpired()){ refreshRefUkasValidity(); alert('The selected room temperature thermometer (Ref UKAS) calibration has expired. Choose a current one, or update it in the Offset Manager, before generating a worksheet PDF.'); document.getElementById('refUkas')?.focus(); return false; }
   if(!validateDecimals(true)) return false;
+  if(!roomTempOrderOK()) return false;
   if(!validatePointsComplete(true)) return false;
   if(anyPointOutOfTolerance()){ alert('One or more points are still outside tolerance after adjustment (As Left difference exceeds ±0.5°C). Fix the highlighted points before generating a worksheet PDF.'); return false; }
   const res=markRangeWarnings();
@@ -1913,6 +1925,7 @@ async function generatePDF(){
   if(!offsetsAreCurrent()){ alert('The digital reference thermometer / probe offsets are not currently valid (missing, not loaded, or expired). Load a current offsets file before generating a worksheet PDF.'); return; }
   if(refUkasExpired()){ refreshRefUkasValidity(); alert('The selected room temperature thermometer (Ref UKAS) calibration has expired. Choose a current one, or update it in the Offset Manager, before generating a worksheet PDF.'); document.getElementById('refUkas')?.focus(); return; }
   if(!validateDecimals(true)) return;
+  if(!roomTempOrderOK()) return;
   if(!validatePointsComplete(true)) return;
   if(anyPointOutOfTolerance()){ alert('One or more points are still outside tolerance after adjustment (As Left difference exceeds ±0.5°C). Fix the highlighted points before generating a worksheet PDF.'); return; }
   if(!confirmRangeWarnings('PDF')) return;   // v1.599: wrong row / swapped point check
@@ -2104,6 +2117,7 @@ async function generateExcel(){
   if(!offsetsAreCurrent()){ alert('The digital reference thermometer / probe offsets are not currently valid (missing, not loaded, or expired). Load a current offsets file before generating a worksheet PDF.'); return; }
   if(refUkasExpired()){ refreshRefUkasValidity(); alert('The selected room temperature thermometer (Ref UKAS) calibration has expired. Choose a current one, or update it in the Offset Manager, before generating a worksheet PDF.'); document.getElementById('refUkas')?.focus(); return; }
   if(!validateDecimals(true)) return;
+  if(!roomTempOrderOK()) return;
   if(!validatePointsComplete(true)) return;
   if(anyPointOutOfTolerance()){ alert('One or more points are still outside tolerance after adjustment (As Left difference exceeds ±0.5°C). Fix the highlighted points before generating a worksheet PDF.'); return; }
   if(!confirmRangeWarnings('Excel')) return;   // v1.599: wrong row / swapped point check

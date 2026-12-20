@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="labcal-build" content="v1.649">
+<meta name="labcal-build" content="v1.653">
 <script src="labcal_build.js"></script>
 <script src="labcal_errlog.js"></script>
 <script src="labcal_shell.js"></script>  <!-- v1.619: side menu -->
@@ -414,6 +414,33 @@ h1{font-size:clamp(28px,4vw,42px);line-height:1.1;margin:0 0 14px;font-weight:70
 .jdev.notreq{background:#f4f5f7;border-radius:8px;border-top:0;margin-top:6px;padding:10px 12px 10px 16px;box-shadow:inset 4px 0 0 #c9ced4}
 .jdev.notreq .jdev-model{text-decoration:line-through;text-decoration-color:#b3392b;color:#5a6570}
 .jdev.notreq .jdev-meta{color:#6b7782}
+/* v1.651 (Radek): three sections — To do (blue, on top), Done (green), Voided (red, at the bottom) */
+.jsec{border-radius:12px;margin-top:12px;padding:4px 14px 12px;border:1px solid var(--border)}
+.jsec-h{display:flex;align-items:center;gap:8px;margin:0;padding:10px 0 8px;font-family:var(--sans);font-size:15px;font-weight:700;letter-spacing:-.1px}
+.jsec-h b{min-width:24px;padding:2px 8px;box-sizing:border-box;border-radius:12px;text-align:center;font-size:13px;color:#fff}
+.jsec-h span{font-size:12.5px;font-weight:500;color:#4f5d68}
+.jsec.todo{background:#EAF4FC;border-color:#9CCBE9;box-shadow:inset 0 4px 0 #0076BD}
+.jsec.todo .jsec-h{color:#005a91}.jsec.todo .jsec-h b{background:#0076BD}
+.jsec.todo>.jdev{background:#fff;border:1px solid #cfe3f1;border-radius:8px;padding:12px;margin-top:8px}
+.jsec.todo>.jdev:first-of-type{margin-top:0}
+.jsec.todo>.jdev.done.reissue{background:#fdf0ee}
+.jsec.voided{background:#FDF1EF;border-color:#E0A49C;box-shadow:inset 0 4px 0 #b0281a}
+.jsec.voided .jsec-h{color:#8f2015}.jsec.voided .jsec-h b{background:#b0281a}
+.jdev.voided{background:#fff;border:1px solid #efc9c3;box-shadow:inset 4px 0 0 #b0281a;border-radius:8px;padding:12px 12px 12px 16px;margin-top:8px}
+.jdev.voided .jdev-model,.jdev.voided .jdev-meta{color:#6d3a33}
+.jdev-tag.voided{background:#b0281a;border:1px solid #b0281a;color:#fff}
+#jobPanel .jfold{border-color:#a9d8b8;background:#E6F5EB}
+.ucert{flex-wrap:wrap;max-width:100%;box-sizing:border-box}
+.jtype{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:6px;background:rgba(20,40,60,.06);font-size:12px;font-weight:600;color:#4f5d68}
+.jtype svg{flex:none}
+.vd-q{margin-top:14px;font-weight:700;font-size:15px}
+.vd-yn{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.vd-yn button{min-height:46px;text-align:left;padding:8px 14px;border-radius:10px;border:2px solid #cfd6dd;background:#fff;font:600 15px/1.25 inherit;color:#1d232b;cursor:pointer}
+.vd-yn button small{display:block;font-weight:400;font-size:12.5px;color:#4a5560}
+.vd-yn button.on{border-color:#0076BD;background:#EAF4FC}
+.vd-panel{max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch;box-sizing:border-box}
+.vd-bar{position:sticky;bottom:-18px;background:#fff;padding:10px 0 18px;margin-bottom:-18px}
+.pv-void{position:sticky;top:0;z-index:2;width:100%;box-sizing:border-box;padding:10px 14px;background:#b0281a;color:#fff;font:700 14px/1.35 -apple-system,system-ui,Arial,sans-serif;text-align:center}
 .jbtn.mini{padding:7px 10px;font-size:11.5px}
 .jbtn.cross{background:transparent;color:#b3392b;border:1px solid #e0a49c}
 @media (hover:hover){ .jbtn.cross:hover{background:#fdecea} }
@@ -816,6 +843,14 @@ footer{
 .jcard .jdev-warn{margin-top:8px}
 .jcard.st-started{box-shadow:inset 0 3px 0 #d97706}
 .jcard.st-reissue{box-shadow:inset 0 3px 0 #c0392b}
+.jcard.st-voided{box-shadow:inset 0 3px 0 #b0281a}
+.jcard.st-voided .jc-model{color:#6d3a33}
+/* v1.651: To do tinted; Voided = its own red strip under the columns, only when there is one */
+.jb-col.c-todo{background:#E1F0FB}.jb-col.c-todo h4{color:#005a91}.jb-col.c-todo h4 i{background:#0076BD}
+.jb-col.c-done{background:#E6F5EB}
+.jb-col.c-voided{grid-column:1/-1;background:#FBE7E4}.jb-col.c-voided h4{color:#8f2015}.jb-col.c-voided h4 i{background:#b0281a}
+.jb-vcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.jb-vcards .jcard{margin:0}
 .jcard.st-notreq .jc-model{text-decoration:line-through;text-decoration-color:#b3392b;color:#5a6570}
 
 
@@ -883,7 +918,7 @@ html.lcs-view-ws #packCombinePanel,html.lcs-view-ws #straysPanel{display:none!im
 
   <footer>
     <span>LabCal Calibration Suite · offline worksheet toolkit</span>
-    <span id="footYear">v1.649</span>
+    <span id="footYear">v1.653</span>
   </footer>
 
 </div>
@@ -1128,7 +1163,7 @@ function renderDate(){
   const d = new Date();
   const opts = {day:'2-digit', month:'short', year:'numeric'};
   document.getElementById('todayDate').textContent = d.toLocaleDateString('en-GB', opts).toUpperCase();
-  document.getElementById('footYear').textContent = 'v1.649 · ' + d.getFullYear();
+  document.getElementById('footYear').textContent = 'v1.653 · ' + d.getFullYear();
 }
 
 
@@ -1324,7 +1359,7 @@ function showReturnUnit(){
   }
   // v1.582: the unit is finished and folded away with the other done units —
   // show the first unit still to do instead (the next one to open).
-  if(!row) row = document.querySelector('#jobPanel .jdev[data-serial]:not(.done):not(.notreq), #jobPanel .jcard.st-reissue, #jobPanel .jcard.st-todo, #jobPanel .jcard.st-started');
+  if(!row) row = document.querySelector('#jobPanel .jdev[data-serial]:not(.done):not(.notreq):not(.voided), #jobPanel .jcard.st-reissue, #jobPanel .jcard.st-todo, #jobPanel .jcard.st-started');
   if(!row) return;
   try{ row.scrollIntoView({ block:'center' }); }catch(e){ row.scrollIntoView(); }
   row.classList.add('jdev-back');
@@ -1449,7 +1484,8 @@ async function renderDayView(){
     const bits = [
       `${j.done} of ${j.total} done`,
       j.outstanding ? `<b>${j.outstanding} left</b>` : 'all settled',
-      j.notRequired ? `${j.notRequired} not required` : '',
+      (j.notRequired - (j.voided||0)) > 0 ? `${j.notRequired - (j.voided||0)} not required` : '',
+      j.voided ? `${j.voided} voided` : '',
       j.started ? `${j.started} started` : '',
       j.multiDay ? `spans ${j.days.length} days` : ''
     ].filter(Boolean).join(' · ');
@@ -1918,6 +1954,7 @@ let askingIdx = null;
 let editingIdx = null;    // which row is being corrected      // which row is showing its inline "not required?" ask
 let removingIdx = null;    // which row is showing its inline remove confirm
 let jobToast = null;       // { text, bad }
+let againIdx = null;       // v1.651: Voided unit asking "Keep readings or Start empty" after Calibrate again
 let openManualAdd = false; // v1.616: "Add manually" in Select units opens the add form
 // v1.575 (Radek): change the location of several units at once
 let bulkOpen = false;      // panel shown
@@ -2092,7 +2129,7 @@ function bindBackupNudge(js){
     const label = btn.textContent;
     btn.disabled = true; btn.textContent = 'Packing…';
     try{
-      const pack = await LabCalBackup.build({ appVersion: 'v1.649' });
+      const pack = await LabCalBackup.build({ appVersion: 'v1.653' });
       const blob = LabCalBackup.toBlob(pack);
       if(blob.size > LabCalBackup.SIZE_WARN_BYTES &&
          !confirm('This backup is larger than expected ('+Math.round(blob.size/1024)+' KB).\n\nVery large files can hang the Files app when it tries to preview them. Save it anyway?')) return;
@@ -2170,6 +2207,10 @@ function packReviewHtml(r){
     </div>`;
 }
 
+const LOCK_SVG = '<svg width="11" height="13" viewBox="0 0 11 13" aria-hidden="true"><path d="M2.5 5.5V4a3 3 0 0 1 6 0v1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="1" y="5.5" width="9" height="7" rx="1.5" fill="currentColor"/></svg>';
+// v1.651: the unit's worksheet was voided and no new calibration is needed
+function isVoided(d){ return !!(window.LabCalJobsheet && LabCalJobsheet.isVoidClosed && LabCalJobsheet.isVoidClosed(d)); }
+
 function bulkLocHtml(live, js){
   const devs = js.devices;
   if(!bulkSel){
@@ -2178,12 +2219,13 @@ function bulkLocHtml(live, js){
   }
   const rows = devs.map((d, i)=>{
     if(d.duplicateMerged) return '';
-    const on = !d.done && !!bulkSel[i];
-    return `<label class="bl-row${on?' on':''}${d.done?' locked':''}">
-      <input type="checkbox" data-bl="${i}"${on?' checked':''}${d.done?' disabled':''}>
+    const fixed = d.done || isVoided(d);   // v1.651: voided units are frozen too
+    const on = !fixed && !!bulkSel[i];
+    return `<label class="bl-row${on?' on':''}${fixed?' locked':''}">
+      <input type="checkbox" data-bl="${i}"${on?' checked':''}${fixed?' disabled':''}>
       <span class="bl-u"><b>${jesc(d.model || '')}</b> · ${jesc(d.serial || 'no serial')}
         ${d.done?'<span class="bl-tag">completed — change it on its worksheet (revised worksheet PDF)</span>':''}
-        ${d.notRequired?'<span class="bl-tag">not required</span>':''}</span>
+        ${isVoided(d)?'<span class="bl-tag">voided</span>':(d.notRequired?'<span class="bl-tag">not required</span>':'')}</span>
       <span class="bl-loc">${jesc(d.location || '—')}</span>
     </label>`;
   }).join('');
@@ -2249,7 +2291,7 @@ function bindBulkLoc(){
     const devs = LabCalJobsheet.current().devices;
     const undo = [], failed = [];
     idx.forEach(i=>{
-      const d = devs[i]; if(!d || d.done) return;   // v1.617: certified units only via their worksheet
+      const d = devs[i]; if(!d || d.done || isVoided(d)) return;   // v1.617: certified units only via their worksheet
       const was = d.location || '';
       if(was === loc) return;
       const r = LabCalJobsheet.editDevice(i, { location: loc });
@@ -2513,6 +2555,7 @@ function renderJobPanel(){
   // on the to-do part of the list until the revised certificate is made.
   const needsReissue = d => !!(LabCalJobsheet.needsReissue && LabCalJobsheet.needsReissue(d));
   const statusOf = d => needsReissue(d) ? 'reissue' : d.done ? 'done'
+    : isVoided(d) ? 'voided'
     : (d.notRequired ? 'notreq'
     : (LabCalJobsheet.isStarted(js.callNumber, d) ? 'started' : 'todo'));
   const matches = d => {
@@ -2535,7 +2578,8 @@ function renderJobPanel(){
     p.today ? `${p.today} today` : '',
     p.earlier ? `${p.earlier} on earlier days` : '',
     p.started ? `${p.started} started` : '',
-    p.notRequired ? `${p.notRequired} not required` : '',
+    (p.notRequired - (p.voided||0)) > 0 ? `${p.notRequired - (p.voided||0)} not required` : '',
+    p.voided ? `${p.voided} voided` : '',
     live.some(needsReissue) ? `<b style="color:#b3392b">${live.filter(needsReissue).length} to re-issue</b>` : ''
   ].filter(Boolean).join(' · ');
   const settledPct = p.total ? Math.round(((p.done + p.notRequired)/p.total)*100) : 0;
@@ -2553,7 +2597,8 @@ function renderJobPanel(){
   const settled = d => !!((d.done && !needsReissue(d)) || d.notRequired);
   const folding = !filter && statusFilter === 'all';
   const openN = live.filter(d=>!settled(d)).length;
-  const settledN = live.length - openN;
+  const voidedIdx = js.devices.map((d,i)=>i).filter(i=>!js.devices[i].duplicateMerged && isVoided(js.devices[i]));   // v1.651: own section
+  const settledN = live.length - openN - voidedIdx.length;   // done + not required
   const showSettled = !folding || doneOpen || openN === 0;
   // v1.614 (Radek): done units in certificate-number order, each with its
   // number as a badge; not required units last, under their own heading.
@@ -2582,8 +2627,16 @@ function renderJobPanel(){
     if(!matches(d)) return '';
     const blocked = d.sheet ? sheetBlockedReason(d.sheet) : '';
     const whyText = d.sheetWhy==='learned' ? 'remembered' : (d.sheetWhy==='rule' ? 'matched' : '');
+    // v1.651: Voided = frozen. Only "View voided PDF" and "Calibrate again".
+    const vd = isVoided(d);
+    const vCert = vd ? ((jobCerts[serialKeyOf(d.serial)] || []).find(c=>c.voidedAt && (!d.voidClosed.certRef || c.certRef === d.voidClosed.certRef)) || null) : null;
+    const typeName = d.sheet ? ((LabCalJobsheet.SHEETS[d.sheet]||{}).name || d.sheet) : '';
+    // v1.651: the worksheet type of a done unit is fixed (shown with a lock)
+    const typeHtml = (d.done && typeName) || vd
+      ? (typeName ? `<span class="jtype" title="${d.done?'Fixed — the worksheet PDF was made on this worksheet':'Fixed — this unit is in Voided'}">${LOCK_SVG}${jesc(typeName)}</span>` : '')
+      : `<select data-route="${i}" class="${d.sheet?'':'ask'}">${sheetOptions(d.sheet)}</select>`;
     return `
-    <div class="jdev${d.done?' done':''}${needsReissue(d)?' reissue':''}${d.notRequired&&!d.done?' notreq':''}${seqBadge[i]?' seq':''}" data-serial="${jesc(String(d.serial||'').toUpperCase().replace(/[^A-Z0-9]/g,''))}">
+    <div class="jdev${d.done?' done':''}${needsReissue(d)?' reissue':''}${vd?' voided':(d.notRequired&&!d.done?' notreq':'')}${seqBadge[i]?' seq':''}" data-serial="${jesc(String(d.serial||'').toUpperCase().replace(/[^A-Z0-9]/g,''))}">
       ${seqBadge[i] ? `<div class="jdev-seq" title="Worksheet ${jesc(seqBadge[i].ref)}">${jesc(seqBadge[i].digits)}</div>` : ''}
       <div class="jdev-main">
         <div class="jdev-model">${d.done&&!seqBadge[i]?'<span class="tick">✓</span>':''}${jesc(d.model||d.equipment||'(no model)')}${
@@ -2591,25 +2644,29 @@ function renderJobPanel(){
           d.done ? '<span class="jdev-tag donetag">'+jesc(doneWord(d))+'</span>'
             + (d.carriedOver ? '<span class="jdev-tag earlier">'+jesc(shortDay(d.doneAt))+'</span>' : '') :
           (d.duplicateOf && !d.done ? '<span class="jdev-tag notreq">duplicate</span>' :
-          (d.notRequired && !d.done ? '<span class="jdev-tag notreq">not required</span>' :
+          (vd ? '<span class="jdev-tag voided">voided</span>' :
+          d.notRequired && !d.done ? '<span class="jdev-tag notreq">not required</span>' :
           (!d.done && LabCalJobsheet.isStarted(js.callNumber, d) ? '<span class="jdev-tag started">started</span>' : '')))
         }${certLockOn() && d.done && d.reopen && !needsReissue(d) ? '<span class="jdev-tag reissue" title="Reopened with the PIN — Generate PDF makes the revised worksheet PDF">reopened</span>' : ''}${d.duplicateCopies ? `<span class="jdev-tag dup" title="The jobsheet lists this serial ${d.duplicateCopies+1} times. It is counted once.">listed ${d.duplicateCopies+1}\u00d7 on jobsheet</span>` : ''}${d.addedManually ? '<span class="jdev-tag added">added on site</span>' : ''}${
           d.edited ? `<span class="jdev-tag edited" title="${jesc((d.editedFields||[]).join(', '))}${d.editedAt?' · '+jesc(shortDay(d.editedAt)):''}">edited</span>` : ''
         }</div>
-        <div class="jdev-meta">${jesc(d.serial||'no serial')}${d.location?' · '+jesc(d.location):''}${d.done?certMetaFor(d):''}${d.done&&d.doneAt?' · '+jesc(shortDay(d.doneAt)):''}${d.notRequired&&!d.done&&d.notRequiredReason?' · '+jesc(d.notRequiredReason):''}${
+        <div class="jdev-meta">${jesc(d.serial||'no serial')}${d.location?' · '+jesc(d.location):''}${d.done?certMetaFor(d):''}${d.done&&d.doneAt?' · '+jesc(shortDay(d.doneAt)):''}${vd ? ` · worksheet ${jesc(d.voidClosed.certRef||'')} voided${d.voidClosed.at?' '+jesc(shortDay(d.voidClosed.at)):''}${d.voidClosed.reason?' — '+jesc(d.voidClosed.reason):''} · no calibration needed`
+            : (d.notRequired&&!d.done&&d.notRequiredReason?' · '+jesc(d.notRequiredReason):'')}${
           d.sheetSerial && d.sheetSerial !== d.serial ? ` · <span style="color:#5f45a3">jobsheet read ${jesc(d.sheetSerial)}</span>` : ''
         }</div>
       </div>
       <div class="jdev-ctl">
-        ${whyText?`<span class="why">${whyText}</span>`:''}
-        ${d.notRequired && !d.done ? '' : `<select data-route="${i}" class="${d.sheet?'':'ask'}">${sheetOptions(d.sheet)}</select>`}
-        ${d.notRequired && !d.done
+        ${whyText && !d.done && !vd ?`<span class="why">${whyText}</span>`:''}
+        ${d.notRequired && !d.done && !vd ? '' : typeHtml}
+        ${vd ? `${vCert ? `<button class="jbtn ghost mini" type="button" data-cview="${vCert.id}">View voided PDF</button>` : ''}
+            <button class="jbtn mini" type="button" data-again="${i}" title="Back to To do — the new worksheet gets a new number">Calibrate again</button>`
+        : d.notRequired && !d.done
           ? `<button class="jbtn ghost mini" type="button" data-restore="${i}">Put back</button>`
           : `<button class="jbtn" type="button" data-open="${i}" ${(!d.sheet||blocked)?'disabled':''}>${needsReissue(d)?'Re-issue':(d.done?(certLockOn()?(d.reopen?'Re-issue':'Worksheet PDF'):'Reopen'):'Open')}</button>
              ${certLockOn() && LabCalJobsheet.isCertLocked && LabCalJobsheet.isCertLocked(d) ? `<button class="jbtn ghost mini" type="button" data-reissue="${i}" ${(!d.sheet||blocked)?'disabled':''} title="Correct a completed unit — PIN, then a revised worksheet PDF">Re-issue</button>` : ''}
              ${d.done ? '' : `<button class="jbtn cross mini" type="button" data-skip="${i}" title="Not required — not on site, or customer declined">✕</button>`}`}
-        ${d.done ? '' : `<button class="jbtn ghost mini" type="button" data-edit="${i}" title="Correct the serial number or location">Edit</button>`}
-        ${d.duplicateCopies ? `<button class="jbtn ghost mini" type="button" data-split="${i}" title="These are two different units that happen to share a serial number">Two units</button>` : ''}
+        ${d.done || vd ? '' : `<button class="jbtn ghost mini" type="button" data-edit="${i}" title="Correct the serial number or location">Edit</button>`}
+        ${d.duplicateCopies && !vd ? `<button class="jbtn ghost mini" type="button" data-split="${i}" title="These are two different units that happen to share a serial number">Two units</button>` : ''}
         ${(LabCalJobsheet.canRemove ? LabCalJobsheet.canRemove(d, js) : (d.addedManually && !d.done)) ? `<button class="jbtn ghost mini" type="button" data-remove="${i}" title="${d.addedManually ? 'Remove this added unit' : 'Take this unit off the job — it goes back to the job sheet list'}">Remove</button>` : ''}
       </div>
       ${editingIdx === i ? `
@@ -2655,7 +2712,7 @@ function renderJobPanel(){
             ${c.__refMismatch?`<span class="uc-tag" title="Filed under ${jesc(c.jobRef||'no job reference')}">other job ref</span>`:''}
             ${c.__serialWas?`<span class="uc-tag" title="Issued before the serial was corrected">as ${jesc(c.__serialWas)}</span>`:''}
             ${copyCertBtn(c)}
-            <button class="cbtn mini" type="button" data-cview="${c.id}">View</button>
+            ${vCert && vCert.id === c.id ? '' : `<button class="cbtn mini" type="button" data-cview="${c.id}">View</button>`}
             ${c.voidedAt ? '' : `<button class="cbtn mini" type="button" data-cshare="${c.id}">Share</button>`}
             ${canVoid(c) ? `<button class="cbtn mini danger" type="button" data-cvoid="${c.id}" title="Void this worksheet — PIN and a reason; it stays on record">Void</button>` : ''}
           </span>`).join('')
@@ -2675,9 +2732,22 @@ function renderJobPanel(){
         <button class="jbtn mini danger" type="button" data-remove-ok="${i}">Remove</button>
         <button class="jbtn ghost mini" type="button" data-ask-cancel="1">Cancel</button>
       </div>` : ''}
-      ${blocked?`<div class="jdev-warn">${jesc(blocked)}</div>`:''}
+      ${againIdx === i && vd ? `
+      <div class="inline-ask">
+        ${LabCalJobsheet.hasReadings(js.callNumber, d.serial)
+          ? `<span class="q">Calibrate ${jesc(d.serial || d.model)} again? It goes back to <b>To do</b> and its new worksheet gets a new number. This iPad still has the readings of the voided worksheet:</span>
+        <button class="jbtn mini" type="button" data-again-ok="${i}" data-empty="1">Start empty</button>
+        <button class="jbtn ghost mini" type="button" data-again-ok="${i}">Keep readings</button>`
+          : `<span class="q">Calibrate ${jesc(d.serial || d.model)} again? It goes back to <b>To do</b> and its new worksheet gets a new number.</span>
+        <button class="jbtn mini" type="button" data-again-ok="${i}">Back to To do</button>`}
+        <button class="jbtn ghost mini" type="button" data-ask-cancel="1">Cancel</button>
+      </div>` : ''}
+      ${blocked && !vd ?`<div class="jdev-warn">${jesc(blocked)}</div>`:''}
     </div>`;
   };
+  // v1.651 (Radek, 15 Dec 2026): To do on top (blue), Done (green, folds), Voided (red) at the bottom
+  const todoSection = html => html ? `<section class="jsec todo" id="jobSecTodo" aria-label="To do"><h4 class="jsec-h">To do <b>${openN}</b></h4>${html}</section>` : '';
+  const voidedSection = () => voidedIdx.length ? `<section class="jsec voided" id="jobSecVoided" aria-label="Voided"><h4 class="jsec-h">Voided <b>${voidedIdx.length}</b> <span>worksheet voided, no calibration needed</span></h4>${voidedIdx.map(i=>rowHtml(js.devices[i], i)).join('')}</section>` : '';
   let rows;
   if(!folding){
     rows = js.devices.map(rowHtml).join('');
@@ -2688,7 +2758,7 @@ function renderJobPanel(){
     // cloud temp, nothing on file) follow in the order they were finished.
     const doneIdx = [], notReqIdx = [];
     js.devices.forEach((d,i)=>{
-      if(d.duplicateMerged || !settled(d)) return;
+      if(d.duplicateMerged || !settled(d) || isVoided(d)) return;
       (d.done ? doneIdx : notReqIdx).push(i);
     });
     const refOf = {};
@@ -2729,13 +2799,13 @@ function renderJobPanel(){
     const noCert = certLoadNote ? 0 : doneLive.filter(d=>!(jobCerts[serialKeyOf(d.serial)]||[]).length).length;
     const unsaved = doneLive.filter(d=>(jobCerts[serialKeyOf(d.serial)]||[]).some(c=>LabCalCerts.isUnsaved && LabCalCerts.isUnsaved(c))).length;
     const warn = [noCert ? `${noCert} worksheet${noCert===1?'':'s'} not on file` : '', unsaved ? `${unsaved} not saved yet` : ''].filter(Boolean).join(' · ');
-    const bar = !settledN ? '' : (openN === 0
-      ? `<div class="jfold all">✓ Every unit is settled — ${what}</div>`
+    const bar = !settledN && (openN || !voidedIdx.length) ? '' : (openN === 0
+      ? `<div class="jfold all">✓ Every unit is settled — ${[what, voidedIdx.length ? `${voidedIdx.length} voided` : ''].filter(Boolean).join(' · ')}</div>`
       : `<button class="jfold" type="button" id="jobDoneFold" aria-expanded="${doneOpen?'true':'false'}">
            <span class="jf-chev" aria-hidden="true">${doneOpen?'▾':'▸'}</span> ✓ ${what}
            ${warn ? `<span class="jf-warn">⚠ ${warn}</span>` : ''}
            <span class="jf-act">${doneOpen?'Hide':'Show'}</span></button>`);
-    rows = openRows + bar + (showSettled ? certLine + doneRows + notReqRows : '');
+    rows = todoSection(openRows) + bar + (showSettled ? certLine + doneRows + notReqRows : '') + voidedSection();
   }
 
   // ---- v1.621: board view ----
@@ -2767,6 +2837,7 @@ function renderJobPanel(){
       {k:'done',    label:'Done',         has:s=>s==='done'},
       {k:'notreq',  label:'Not required', has:s=>s==='notreq'}
     ];
+    if(inLoc.some(i=>isVoided(js.devices[i]))) cols.push({k:'voided', label:'Voided', has:s=>s==='voided'});   // v1.651
     const card = (i)=>{
       const d = js.devices[i];
       const st = statusOf(d);
@@ -2780,7 +2851,11 @@ function renderJobPanel(){
         d.done && d.carriedOver ? '<span class="jdev-tag earlier">'+jesc(shortDay(d.doneAt))+'</span>' : ''
       ].filter(Boolean).join('');
       let foot = '';
-      if(st === 'notreq'){
+      if(st === 'voided'){
+        const vc = (jobCerts[serialKeyOf(d.serial)] || []).find(c=>c.voidedAt && (!d.voidClosed.certRef || c.certRef === d.voidClosed.certRef));
+        foot = `<div class="jc-note"><span class="void-tag">VOIDED</span> ${jesc([d.voidClosed.certRef, d.voidClosed.reason].filter(Boolean).join(' — '))}</div>
+          <div class="jc-btns">${vc ? `<button class="cbtn mini" type="button" data-cview="${vc.id}">View voided PDF</button>` : ''}<button class="jbtn ghost mini" type="button" data-again="${i}">Calibrate again</button></div>`;
+      } else if(st === 'notreq'){
         foot = `${d.notRequiredReason ? `<div class="jc-note">${jesc(d.notRequiredReason)}</div>` : ''}
           <div class="jc-btns"><button class="jbtn ghost mini" type="button" data-restore="${i}">Put back</button></div>`;
       } else if(st === 'done'){
@@ -2818,7 +2893,7 @@ function renderJobPanel(){
       }
       return `<section class="jb-col c-${c.k}" aria-label="${c.label}">
         <h4><i></i>${c.label}<span>${idx.length}</span></h4>
-        ${idx.length ? idx.map(card).join('') : '<div class="jb-empty">—</div>'}
+        ${c.k === 'voided' ? `<div class="jb-vcards">${idx.map(card).join('')}</div>` : idx.length ? idx.map(card).join('') : '<div class="jb-empty">—</div>'}
       </section>`;
     }).join('');
     return `${chips}<div class="jboard" id="jobBoard">${colHtml}</div>`;
@@ -2879,7 +2954,7 @@ function renderJobPanel(){
       <span class="count">${jobBoard ? (filter?`search: ${live.filter(d=>[d.model, d.equipment, d.serial, d.location].filter(Boolean).some(v => String(v).toLowerCase().includes(filter))).length} of ${live.length}`:`${live.length} unit${live.length===1?'':'s'}`) : ((filter||statusFilter!=='all')?`${shown.length} of ${live.length}`:`${live.length} unit${live.length===1?'':'s'}`)}</span>
       ${viewToggle}
       <select class="daysel${jobBoard?' jb-hide':''}" id="statusFilter" title="Show only units at this stage">
-        ${[['all','All'],['todo','To do'],['started','Started'],['reissue','Re-issue'],['done','Done'],['notreq','Not required']]
+        ${[['all','All'],['todo','To do'],['started','Started'],['reissue','Re-issue'],['done','Done'],['notreq','Not required'],...(voidedIdx.length || statusFilter==='voided' ? [['voided','Voided']] : [])]
           .map(([v,l])=>`<option value="${v}"${statusFilter===v?' selected':''}>${l}${v==='all'?'':` (${live.filter(x=>statusOf(x)===v).length})`}</option>`).join('')}
       </select>
       <button class="jbtn ghost mini" type="button" id="jobAddBtn">${js.sheetUnits ? '+ Add units' : '+ Add unit'}</button>
@@ -2949,6 +3024,8 @@ function renderJobPanel(){
     });
     jobPanel.querySelectorAll('[data-route]').forEach(sel=>sel.addEventListener('change',()=>{
       const i = Number(sel.getAttribute('data-route'));
+      const cur = (LabCalJobsheet.current()||{devices:[]}).devices[i];
+      if(!cur || isVoided(cur) || (cur.done && cur.sheet)){ renderJobPanel(); return; }   // v1.651: finished meanwhile in another tab
       LabCalJobsheet.updateDevice(i, {sheet: sel.value, sheetWhy: sel.value?'chosen':''});
     }));
     jobPanel.querySelectorAll('[data-open]').forEach(btn=>btn.addEventListener('click',()=>{
@@ -3013,7 +3090,38 @@ function renderJobPanel(){
       renderJobPanel();
     }));
     jobPanel.querySelectorAll('[data-ask-cancel]').forEach(btn=>btn.addEventListener('click',()=>{
-      askingIdx = null; removingIdx = null; editingIdx = null; renderJobPanel();
+      askingIdx = null; removingIdx = null; editingIdx = null; againIdx = null; renderJobPanel();
+    }));
+    // v1.651: a unit in Voided → Calibrate again → back to To do (Keep readings / Start empty)
+    jobPanel.querySelectorAll('[data-again]').forEach(btn=>btn.addEventListener('click', ()=>{
+      const i = Number(btn.getAttribute('data-again'));
+      const d = (LabCalJobsheet.current()||{devices:[]}).devices[i];
+      if(!d) return;
+      if(jobBoard){   // the question is asked on the unit's row
+        jobBoard = false;
+        try{ localStorage.setItem(JOB_VIEW_KEY, 'list'); }catch(e){}
+        jobFilter = ''; statusFilter = 'all';
+      }
+      askingIdx = null; removingIdx = null; editingIdx = null; jobToast = null;
+      againIdx = i;
+      renderJobPanel();
+      const ask = jobPanel.querySelector('[data-again-ok]');
+      if(ask && ask.scrollIntoView) ask.scrollIntoView({block:'nearest'});
+    }));
+    jobPanel.querySelectorAll('[data-again-ok]').forEach(btn=>btn.addEventListener('click', ()=>{
+      const js0 = LabCalJobsheet.current();
+      const d = js0 && js0.devices[Number(btn.getAttribute('data-again-ok'))];
+      againIdx = null;
+      if(!d) return;
+      const name = d.serial || d.model, empty = btn.hasAttribute('data-empty');
+      if(empty && !LabCalJobsheet.clearReadings(js0.callNumber, d.serial)){
+        jobToast = {text:`${name} is open in another tab, so its readings could not be cleared. Close that tab and try again.`, bad:true};
+        renderJobPanel(); return;
+      }
+      if(!LabCalJobsheet.calibrateAgain(js0.callNumber, d.serial, d.uid)){ jobToast = {text:'This unit could not be put back to To do.', bad:true}; renderJobPanel(); return; }
+      try{ if(window.LabCalLog) LabCalLog.add('info', 'Unit ' + name + ' (voided) back to To do — calibrate again' + (empty ? ', readings cleared' : '')); }catch(e){}
+      jobToast = {text:`${name} is back in To do${empty ? ' with an empty worksheet' : ''} — its next worksheet gets a new number.`};
+      renderJobPanel();
     }));
     jobPanel.querySelectorAll('[data-restore]').forEach(btn=>btn.addEventListener('click',()=>{
       const i = Number(btn.getAttribute('data-restore'));
@@ -3799,8 +3907,26 @@ async function viewCertificate(id){
   if(rec.voidedAt) share.title = 'Voided — not valid, not shared';
   share.addEventListener('click', async ()=>{ try{ await LabCalSave.deliver(rec.blob, rec.filename, {certIds:[rec.id]}); }catch(e){ console.warn(e); } });
   if(!window.pdfjsLib){ say('The PDF reader did not load. Use Share to open the worksheet in Files, then refresh the offline copy of LabCal.'); return; }
+  // v1.651 (Radek): a voided worksheet is SHOWN voided — a copy crossed out in
+  // red, the same stamp as in the job pack's merged PDF. The stored PDF is not
+  // touched (its fingerprint must keep matching). The red bar is there even if
+  // the copy could not be made, so it can never pass for a valid worksheet.
+  let showBlob = rec.blob;
+  if(rec.voidedAt){
+    box.classList.add('pv-voided');
+    const bar = document.createElement('div');
+    bar.className = 'pv-void'; bar.setAttribute('role', 'alert');
+    bar.textContent = 'VOIDED — not a valid worksheet. ' + voidLine(rec);
+    body.before(bar);
+    try{
+      const m = await LabCalCerts.mergeRecords([], null, null, {voided:[rec]});
+      if(m && m.voidedIds && m.voidedIds.length) showBlob = m.blob;
+    }catch(e){ console.warn('Voided copy could not be marked', e); }
+    if(closed) return;
+    box.setAttribute('data-stamped', showBlob === rec.blob ? '0' : '1');
+  }
   try{
-    const pdf = await pdfjsLib.getDocument({data: new Uint8Array(await rec.blob.arrayBuffer()), standardFontDataUrl: PDF_FONTS_URL, useSystemFonts: false}).promise;
+    const pdf = await pdfjsLib.getDocument({data: new Uint8Array(await showBlob.arrayBuffer()), standardFontDataUrl: PDF_FONTS_URL, useSystemFonts: false}).promise;
     if(closed) return;
     body.innerHTML = '';
     const cssW = Math.min(body.clientWidth - 16, 900);
@@ -4122,8 +4248,10 @@ function engineerNameNow(){
   return '';
 }
 // The reason panel (own panel — prompt() is suppressed by iOS in the Home Screen app).
-// Resolves the reason text, or null when cancelled.
-function askVoidReason(rec){
+// v1.651: then "Does this unit still need a calibration?" (only when the void
+// changes a unit on a job list) and, for Yes, what to do with its saved readings.
+// Resolves { reason, needed, empty }, or null when cancelled.
+function askVoidReason(rec, unit, readings){
   return new Promise(resolve=>{
     const picks = (LabCalCerts.VOID_REASONS || ['Wrong unit','Wrong serial number','Calibration not done','Duplicate worksheet']);
     const ov = document.createElement('div');
@@ -4133,10 +4261,20 @@ function askVoidReason(rec){
     ov.innerHTML = `<div class="vd-panel">
       <div class="vd-title">Void ${jesc(name)}?</div>
       <div class="vd-sub">${jesc([rec.model, rec.serial ? 'serial '+rec.serial : '', rec.jobRef ? 'job '+rec.jobRef : ''].filter(Boolean).join(' · '))}<br>
-      The PDF is kept unchanged and marked VOIDED. Its number is never used again. The unit goes back to <b>to do</b> — a new calibration gets a new number. This cannot be undone.</div>
+      The PDF is kept unchanged and marked VOIDED. Its number is never used again. A new calibration gets a new number. This cannot be undone.</div>
       <div class="vd-picks">${picks.map((t,i)=>`<button type="button" data-vpick="${i}">${jesc(t)}</button>`).join('')}
         <button type="button" data-vpick="other">Other…</button></div>
       <input class="vd-other" id="voidOther" placeholder="Reason (required)" maxlength="200" style="display:none" autocomplete="off">
+      ${unit ? `<div class="vd-q" id="voidNeedQ">Does this unit still need a calibration?</div>
+      <div class="vd-yn" role="group" aria-labelledby="voidNeedQ">
+        <button type="button" data-vneed="1">Yes<small>The unit goes back to To do.</small></button>
+        <button type="button" data-vneed="0">No<small>The unit goes to Voided and is not counted as left to do. Calibrate again brings it back.</small></button>
+      </div>
+      <div id="voidReadings" style="display:none"><div class="vd-q">Readings saved for this unit</div>
+      <div class="vd-yn" role="group" aria-label="Readings saved for this unit">
+        <button type="button" data-vread="empty">Start empty<small>For a different unit, or a calibration done again from the start. The voided PDF keeps the old readings.</small></button>
+        <button type="button" data-vread="keep">Keep readings<small>Only a detail was wrong: the readings belong to this unit.</small></button>
+      </div></div>` : ''}
       <div class="vd-err" role="alert"></div>
       <div class="vd-bar"><button type="button" data-vcancel="1">Cancel</button><button type="button" class="vd-go" data-vgo="1" disabled>Void…</button></div>
     </div>`;
@@ -4144,7 +4282,10 @@ function askVoidReason(rec){
     let choice = null;
     const other = ov.querySelector('#voidOther'), go = ov.querySelector('[data-vgo]'), err = ov.querySelector('.vd-err');
     const reason = ()=> choice === 'other' ? String(other.value||'').trim() : (choice === null ? '' : picks[choice]);
-    const refresh = ()=>{ go.disabled = !reason(); err.textContent = ''; };
+    let need = null, read = null;   // v1.651
+    const askRead = ()=> !!unit && readings && need === true;
+    const ready = ()=> !!reason() && (!unit || need !== null) && (!askRead() || read !== null);
+    const refresh = ()=>{ go.disabled = !ready(); err.textContent = ''; };
     ov.querySelectorAll('[data-vpick]').forEach(b=>b.addEventListener('click', ()=>{
       const v = b.getAttribute('data-vpick');
       choice = v === 'other' ? 'other' : Number(v);
@@ -4154,9 +4295,22 @@ function askVoidReason(rec){
       refresh();
     }));
     other.addEventListener('input', refresh);
+    ov.querySelectorAll('[data-vneed]').forEach(b=>b.addEventListener('click', ()=>{
+      need = b.getAttribute('data-vneed') === '1';
+      ov.querySelectorAll('[data-vneed]').forEach(x=>x.classList.toggle('on', x === b));
+      const box = ov.querySelector('#voidReadings');
+      box.style.display = askRead() ? '' : 'none';
+      if(askRead() && box.scrollIntoView) box.scrollIntoView({block:'nearest'});
+      refresh();
+    }));
+    ov.querySelectorAll('[data-vread]').forEach(b=>b.addEventListener('click', ()=>{
+      read = b.getAttribute('data-vread');
+      ov.querySelectorAll('[data-vread]').forEach(x=>x.classList.toggle('on', x === b));
+      refresh();
+    }));
     const finish = v => { ov.remove(); resolve(v); };
     ov.querySelector('[data-vcancel]').addEventListener('click', ()=>finish(null));
-    go.addEventListener('click', ()=>{ const r = reason(); if(!r){ err.textContent = 'Choose or type a reason.'; return; } finish(r); });
+    go.addEventListener('click', ()=>{ const r = reason(); if(!r){ err.textContent = 'Choose or type a reason.'; return; } if(!ready()) return; finish({ reason: r, needed: need !== false, empty: askRead() && read === 'empty' }); });
   });
 }
 // Returns true when the certificate was voided.
@@ -4166,8 +4320,15 @@ async function voidCertificate(id){
   try{ rec = await LabCalCerts.get(id); }catch(e){}
   if(!rec){ alert('That worksheet is no longer stored on this iPad.'); return false; }
   if(!canVoid(rec)){ alert(rec.voidedAt ? 'That worksheet is already voided.' : 'Only the current worksheet of a unit can be voided.'); return false; }
-  const reason = await askVoidReason(rec);
-  if(!reason) return false;
+  // v1.651: the unit this void changes (none for a worksheet not on a job list)
+  let unit = null, readings = false;
+  try{
+    unit = rec.jobRef && LabCalJobsheet.voidTarget ? LabCalJobsheet.voidTarget(rec.jobRef, rec.serial, rec.unitUid || '', rec.certRef || '') : null;
+    readings = !!unit && LabCalJobsheet.hasReadings(rec.jobRef, unit.serial);
+  }catch(e){ console.warn('Unit of the worksheet not found:', e); }
+  const ans = await askVoidReason(rec, unit, readings);
+  if(!ans) return false;
+  const reason = ans.reason;
   if(!window.LabCalPin){ alert('The PIN pad (labcal_pin.js) did not load, so the worksheet cannot be voided. Reload LabCal while online.'); return false; }
   const name = rec.certRef || rec.summary || rec.filename;
   const pinOk = await LabCalPin.ask({ title: 'Void ' + (name || 'worksheet'), message: 'Enter the 4-digit PIN to void this worksheet. Reason: ' + reason });
@@ -4178,10 +4339,13 @@ async function voidCertificate(id){
   let unitBack = false;
   try{
     if(window.LabCalJobsheet && LabCalJobsheet.voidUnit && done.jobRef)
-      unitBack = LabCalJobsheet.voidUnit(done.jobRef, done.serial, done.unitUid || '', { certRef: done.certRef || '', reason, at: done.voidedAt });
+      unitBack = LabCalJobsheet.voidUnit(done.jobRef, done.serial, done.unitUid || '', { certRef: done.certRef || '', reason, at: done.voidedAt, needed: ans.needed });
   }catch(e){ console.warn('Unit not put back to to do after the void:', e); }
   try{ if(window.LabCalLog) LabCalLog.add('info', 'Worksheet ' + (name || '') + ' VOIDED — ' + reason); }catch(e){}
-  jobToast = {text:`Worksheet ${name} voided (${reason}).${unitBack ? ` ${done.serial || 'The unit'} is back to do — its next worksheet gets a new number.` : ''}`};
+  let cleared = true;
+  if(unitBack && ans.empty) cleared = LabCalJobsheet.clearReadings(done.jobRef, unit.serial);
+  const who = done.serial || 'The unit';
+  jobToast = {text:`Worksheet ${name} voided (${reason}).${!unitBack ? '' : ans.needed ? ` ${who} is back to do${ans.empty && cleared ? ' with an empty worksheet' : ''} — its next worksheet gets a new number.` : ` ${who} is in Voided — no calibration needed. Calibrate again brings it back.`}${cleared ? '' : ' Its old readings could NOT be cleared (the worksheet is open in another tab) — close that tab; the old readings are still on the worksheet.'}`, bad: !cleared};
   return true;
 }
 

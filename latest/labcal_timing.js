@@ -1,4 +1,4 @@
-(window.LabCalBuild = window.LabCalBuild || {})['labcal_timing.js'] = 'v1.649';  // file version — see labcal_build.js
+(window.LabCalBuild = window.LabCalBuild || {})['labcal_timing.js'] = 'v1.653';  // file version — see labcal_build.js
 /* ==========================================================================
    LabCal — stabilisation & cycle-time checks (v1.551; messages with times v1.555)
    --------------------------------------------------------------------------
@@ -447,9 +447,10 @@
       var S = global.LabCalSchedule;
       if (S && S.planFor) { plan = S.planFor(pick.base); if (plan) early = S.earliest(pick.base); }
     } catch (e) { plan = null; early = null; }
-    if (plan && plan.busy.length) {
+    var noteList = plan ? (plan.shown || plan.busy) : [];   // v1.653: only this day's blocks in the note
+    if (plan && noteList.length) {
       html = html.replace('<div class="tpGrid', '<div class="tpBusyNote">Thermometer ' + escHtml(plan.therm) + ' busy: ' +
-        plan.busy.map(function (b) { return fmt(((b.s % 1440) + 1440) % 1440) + '\u2013' + fmt(((b.e % 1440) + 1440) % 1440) + ' ' + escHtml(b.who) + (b.draft ? ' (old draft)' : ''); }).join(' \u00b7 ') +
+        noteList.map(function (b) { return fmt(((b.s % 1440) + 1440) % 1440) + '\u2013' + fmt(((b.e % 1440) + 1440) % 1440) + ' ' + escHtml(b.who) + (b.draft ? ' (old draft)' : ''); }).join(' \u00b7 ') +
         '</div><div class="tpGrid');
     }
     for (var i = 0; i < n; i++) {

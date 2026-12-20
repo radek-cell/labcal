@@ -1,4 +1,4 @@
-(window.LabCalBuild = window.LabCalBuild || {})['labcal_backup.js'] = 'v1.649';  // file version — see labcal_build.js
+(window.LabCalBuild = window.LabCalBuild || {})['labcal_backup.js'] = 'v1.653';  // file version — see labcal_build.js
 /* ---------------------------------------------------------------------
    LabCal — backup & restore
    ---------------------------------------------------------------------
@@ -312,6 +312,9 @@
     Object.keys(pack.progress || {}).forEach(function (job) {
       progress[job] = progress[job] || {};
       Object.keys(pack.progress[job] || {}).forEach(function (serial) {
+        // v1.651: a unit in Voided here stays there — an older backup still has
+        // the tick of the worksheet that was voided since.
+        if (progress[job][serial] && progress[job][serial].voidClosed) return;
         if (!progress[job][serial] || !progress[job][serial].done) {
           progress[job][serial] = pack.progress[job][serial];
           report.progress++;

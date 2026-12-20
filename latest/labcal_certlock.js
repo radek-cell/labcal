@@ -1,4 +1,4 @@
-(window.LabCalBuild = window.LabCalBuild || {})['labcal_certlock.js'] = 'v1.649';  // file version — see labcal_build.js
+(window.LabCalBuild = window.LabCalBuild || {})['labcal_certlock.js'] = 'v1.653';  // file version — see labcal_build.js
 /* ---------------------------------------------------------------------
    LabCal — a certified unit's worksheet is LOCKED (v1.638)
    ---------------------------------------------------------------------
@@ -6,7 +6,7 @@
    changed by accident.
    • Generate PDF → the worksheet locks straight away. When the PDF has gone
      out (Save / Share / Download, or the save bar closed) the certificate is
-     shown in LabCal with "Back to job" (and "Next unit").
+     shown in LabCal with "Back to job".
    • A worksheet opened for a certified unit (side panel, Live probes, an
      old tab, a typed serial…) opens locked: green bar "Certificate … —
      locked", View certificate / Back to job.
@@ -28,7 +28,7 @@
   var doc = global.document;
   var OFF_KEY = 'labcal.certlock.off';
   var BAR_ID = 'lcCertLockBar';
-  var KEEP = '#' + BAR_ID + ',#labcal-save-bar,#lcPinOverlay,#lcCertView,#lcUnitsPanel,#lcUnitsShade,#lcNextPanel,#lcHistPanel,' +
+  var KEEP = '#' + BAR_ID + ',#labcal-save-bar,#lcPinOverlay,#lcCertView,#lcUnitsPanel,#lcUnitsShade,#lcHistPanel,' +
     '#lcCrumbs,#lcHistLine,#navBackBtn,#navHomeBtn,#lcCheckBtn,#lcsMenu,#lcsMenuBtn,#lcsShade,#labcal-test-bar,#lcTabLockNotice,#lcMissing';
   var CONTROLS = 'input,select,textarea,button';
   var HIDE = { generateBtn: 1, changeSheetBtn: 1, syncJobBtn: 1 };

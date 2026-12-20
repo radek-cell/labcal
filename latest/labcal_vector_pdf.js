@@ -1,4 +1,4 @@
-(window.LabCalBuild = window.LabCalBuild || {})['labcal_vector_pdf.js'] = 'v1.649';  // file version — see labcal_build.js
+(window.LabCalBuild = window.LabCalBuild || {})['labcal_vector_pdf.js'] = 'v1.653';  // file version — see labcal_build.js
 /* ---------------------------------------------------------------------
    LabCal — vector (text) certificate generator
    ---------------------------------------------------------------------
@@ -696,7 +696,8 @@
                 mx1 -= 0.5; mx2 += 0.5;
               }
             }
-            e.line(mx1, top + h - 1, mx2, top + h - 1, mkColour, 0.45);
+            // v1.652: 0.55 mm lower — under the digits (it used to cut through their feet)
+            e.line(mx1, top + h - 0.45, mx2, top + h - 0.45, mkColour, 0.45);
           }
         });
       }
@@ -2313,6 +2314,7 @@
     return summaryOrder(devs).map(function (d, i) {
       var cert;
       if (d.done) cert = clean(monitoringParts(d).ref) || '-';
+      else if (d.voidClosed) cert = 'voided' + (clean(d.voidClosed.certRef) ? ' (' + clean(d.voidClosed.certRef) + ')' : '');   // v1.651
       else if (d.notRequired) cert = 'not required';
       else cert = 'not done';
       return (i + 1) + '. ' + [clean(d.model || d.equipment) || '-', clean(d.serial) || '-',
@@ -2368,7 +2370,10 @@
         // a "0 verified", and vice versa.
         if (calibrated || !verified) bits.push(calibrated + ' calibrated');
         if (verified) bits.push(verified + ' verified');
-        bits.push((p.notRequired || 0) + ' not required');
+        // v1.651: units in Voided are told apart from "not required"
+        var voidedN = summaryDevices.filter(function (d) { return !d.done && d.voidClosed; }).length;
+        bits.push(Math.max(0, (p.notRequired || 0) - voidedN) + ' not required');
+        if (voidedN) bits.push(voidedN + ' voided');
         bits.push((p.outstanding || 0) + ' outstanding');
         e.box(MX, y, IN, 7, (p.outstanding ? [253, 243, 220] : GREEN_BG),
               (p.outstanding ? [227, 196, 150] : GREEN_BD), 0.2);
@@ -2396,6 +2401,7 @@
         return { text: isVerificationRef(d.certRef) ? 'Verified' : 'Calibrated',
                  tint: GREEN_BG, col: GREEN_TX };
       }
+      if (d.voidClosed) return { text: 'Voided', tint: [253, 236, 234], col: [176, 40, 26] };   // v1.651
       if (d.notRequired) return { text: 'Not required', tint: GREY_BG, col: GREY_TXT };
       if (global.LabCalJobsheet && global.LabCalJobsheet.isStarted &&
           global.LabCalJobsheet.isStarted(job.callNumber, d)) {

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta name="labcal-build" content="v1.649">
+<meta name="labcal-build" content="v1.653">
 <script src="labcal_build.js"></script>
 <script src="labcal_errlog.js"></script>
 <script src="labcal_shell.js"></script>  <!-- v1.619: side menu -->
@@ -391,7 +391,7 @@ function refreshOffsetWarning(){
     banner.style.display='block';
     banner.textContent = Object.keys(probes).length
       ? `⚠ Dostmann probe offsets expired ${monthYearDisplay(offsetsValidUntil)}. The reference thermometer needs recalibrating — load a current file on the LabCal home page before generating a worksheet PDF.`
-      : '⚠ No Dostmann probe offsets available. Load them once on the LabCal home page (they are then remembered for every worksheet), or use "Load offsets" here.';
+      : '⚠ No Dostmann probe offsets available. Load them once on the LabCal home page (they are then remembered for every worksheet).';
     if(genBtn) genBtn.disabled=true;
     if(excelBtn) excelBtn.disabled=true;
   }else{
@@ -435,7 +435,7 @@ function roundTo(num,decimals){
 }
 function f(v,d=3){return v==null||!Number.isFinite(v)?'—':roundTo(v,d).toFixed(d)} function passCell(ok){return ok==null?'':ok?'✓':'✗'}
 function decimalOK(el){if(!el.dataset.decimals)return true;if(el.disabled){el.classList.remove('invalid','valid');return true}const v=String(el.value||'').trim();if(v===''){el.classList.remove('invalid','valid');return true}const d=Number(el.dataset.decimals);const ok=new RegExp('^-?\\d+\\.\\d{'+d+'}$').test(v.replace(',','.'));el.classList.toggle('invalid',!ok);el.classList.toggle('valid',ok);return ok}
-function validateDecimals(show=true){let bad=[];document.querySelectorAll('[data-decimals]').forEach(el=>{if(!decimalOK(el))bad.push(el)});if(bad.length&&show){if(!(window.LabCalMissing&&LabCalMissing.show([]))){alert('Please correct highlighted fields before generating PDF. Grey examples show the required format.');bad[0].focus()}}return bad.length===0}
+function validateDecimals(show=true){let bad=[];document.querySelectorAll('[data-decimals]').forEach(el=>{if(!decimalOK(el))bad.push(el)});checkRoomTempRange();/* v1.652 */if(bad.length&&show){if(!(window.LabCalMissing&&LabCalMissing.show([]))){alert('Please correct highlighted fields before generating PDF. Grey examples show the required format.');bad[0].focus()}}return bad.length===0}
 function autoAdvance(el){if(!el.dataset.decimals)return;const d=Number(el.dataset.decimals);if(window.LabCalNumbers&&LabCalNumbers.mayAdvance&&!LabCalNumbers.mayAdvance(el,d))return;/* v1.576 */const v=String(el.value||'').replace(',','.');if(new RegExp('^-?\\d+\\.\\d{'+d+'}$').test(v)){let list=[...document.querySelectorAll('input,select,textarea')].filter(x=>!x.disabled&&x.offsetParent!==null);let i=list.indexOf(el);if(i>-1&&list[i+1])list[i+1].focus()}}
 function nearestCorr(probe,temp){if(temp==null||!probes[probe])return null;let k=keys.slice().sort((a,b)=>Math.abs(temp-a)-Math.abs(temp-b))[0];return {key:k,val:probes[probe].c[k]}}
 function makeRows(prefix){return `
@@ -589,13 +589,16 @@ function syncNoAdjustmentComment(foundResult){
   }
 }
 // v1.610 — room temperature advisory warnings (do NOT block save/PDF, never change the average).
-// Average outside 15.0–35.0 °C, or Max − Min spread above 3.0 °C, shows an amber note under Average.
+// v1.650 — limits as in the calibration procedures (CAL02 step 8, CAL03, CAL04): the room must stay within 18–28 °C for the
+// whole calibration, so Max above 28.0 or Min below 18.0 (was: average outside 15–35 °C), or Max − Min above 3.0 °C,
+// shows an amber note under Average.
 function roomTempLimitWarn(rmax,rmin,avg){
   const el=document.getElementById('rtLimitWarn');
   const avgEl=document.getElementById('rtAvg');
   const msgs=[];
   if(rmax!=null && rmin!=null && rmax>=rmin){
-    if(avg!=null && Number.isFinite(avg) && (avg<15 || avg>35)) msgs.push('⚠ Avg outside 15–35 °C');
+    if(rmax>28) msgs.push('⚠ Max '+rmax.toFixed(1)+' °C — above 28 °C');
+    if(rmin<18) msgs.push('⚠ Min '+rmin.toFixed(1)+' °C — below 18 °C');
     const spread=Math.round((rmax-rmin)*10)/10;
     if(spread>3) msgs.push('⚠ Max−Min '+spread.toFixed(1)+' °C (over 3 °C)');
   }
